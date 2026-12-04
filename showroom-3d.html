@@ -329,7 +329,7 @@ defTex('chevron', 120, mkTex(512, 512, (c, w, h) => { c.fillStyle = '#c9ad82'; c
 defTex('oak', 200, mkTex(512, 512, (c, w, h) => { for (let r = 0; r < 16; r++) { const off = (r * 173) % 512; for (let k = -1; k < 2; k++) { const x = k * 512 + off; c.fillStyle = pick(['#dcc39b', '#d5ba90', '#e2caa4', '#d0b388', '#d9bf97']); c.fillRect(x, r * 32, 512, 32); c.strokeStyle = 'rgba(110,80,45,.4)'; c.lineWidth = 1; c.strokeRect(x, r * 32, 512, 32); } for (let g = 0; g < 9; g++) { const y = r * 32 + 3 + rnd() * 26; c.strokeStyle = pick(['rgba(150,112,66,.22)', 'rgba(240,225,195,.3)']); c.lineWidth = .5 + rnd(); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(170, y + rnd() * 4 - 2, 340, y + rnd() * 4 - 2, 512, y); c.stroke(); } } }), { rough: 0.55, env: 0.4 });
 defTex('damask', 70, mkTex(256, 256, (c, w, h) => { c.fillStyle = '#d8c6a6'; c.fillRect(0, 0, w, h); const m = (x, y) => { c.fillStyle = 'rgba(200,180,144,.3)'; c.beginPath(); c.ellipse(x, y, 34, 56, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(226,212,184,.55)'; c.beginPath(); c.ellipse(x, y, 18, 36, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(196,174,134,.4)'; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); }; for (const [x, y] of [[64, 64], [192, 192], [64, 320], [320, 64], [-64, 192], [192, -64]]) m(x, y); m(192, 192 + 256); m(192 - 256, 192); }));
 defTex('marble', 220, mkTex(512, 512, (c, w, h) => { c.fillStyle = '#131211'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { c.strokeStyle = pick(['rgba(235,215,165,.45)', 'rgba(255,255,255,.22)']); c.lineWidth = .5 + rnd() * 1.8; c.beginPath(); let x = rnd() * w, y = 0; c.moveTo(x, y); while (y < h) { x += rnd() * 90 - 45; y += 30 + rnd() * 60; c.lineTo(x, y); } c.stroke(); } }), { rough: 0.2, env: 0.9 });
-defTex('rug', 44, mkTex(128, 128, (c, w, h) => { c.fillStyle = '#b6a488'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7d6a50'; c.lineWidth = 5; c.beginPath(); c.moveTo(64, 4); c.lineTo(124, 64); c.lineTo(64, 124); c.lineTo(4, 64); c.closePath(); c.stroke(); c.fillStyle = '#efe4cf'; c.fillRect(56, 56, 16, 16); c.fillStyle = '#7d6a50'; for (const [x, y] of [[0, 0], [128, 0], [0, 128], [128, 128]]) { c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); } }), { rough: 1, env: 0.1 });
+defTex('rug', 60, mkTex(256, 256, (c, w, h) => { c.fillStyle = '#c9bca6'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 8) { c.fillStyle = pick(['rgba(255,250,238,.16)', 'rgba(120,100,76,.12)', 'rgba(200,186,160,.2)']); c.fillRect(x + (y % 8 ? 4 : 0), y, 8, 3); } mottle(c, w, h, 40, ['#d8ccb6', '#b8aa92'], 20, 60, 0.08); }), { rough: 1, env: 0.1 });
 defTex('terrazzo', 100, mkTex(256, 256, (c, w, h) => { c.fillStyle = '#e6dfd2'; c.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { c.fillStyle = pick(['#b9a88e', '#8c8275', '#d7b9a0', '#f6f1e6', '#a9b39a']); c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 5, 1 + rnd() * 3, rnd() * 3, 0, 7); c.fill(); } }), { rough: 0.5 });
 defTex('mural', 0, mkTex(1280, 640, (c, w, h) => { c.fillStyle = '#a6b294'; c.fillRect(0, 0, w, h); mottle(c, w, h, 240, ['#c3ccb0', '#8a987a', '#b6c0a2'], 40, 140, .09);
   const br = (x, y, a, len, d) => { if (!d || len < 10) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; c.strokeStyle = '#66795c'; c.lineWidth = d * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + x2) / 2 + rnd() * 24 - 12, (y + y2) / 2, x2, y2); c.stroke();
@@ -374,8 +374,8 @@ Object.assign(Level.prototype, {
   _put(g, lx, ly, z, col, o = {}) { const t = this.tt(), [x, y] = this._w(lx, ly); g = g.index ? g.toNonIndexed() : g; paint(g, col, o.top || col); g.rotateY(-(t.rot + (o.rot || 0))); g.translate(x, z + t.z, y); this._bk(o.m).push(g); },
   cy(lx, ly, z0, z1, r, col, o = {}) { const g = new THREE.CylinderGeometry(o.r2 ?? r, r, z1 - z0, o.seg || 14); if (o.s) g.scale(o.s[0], 1, o.s[1]); g.translate(0, (z1 - z0) / 2, 0); this._put(g, lx, ly, z0, col, o); },
   sp(lx, ly, z, r, col, o = {}) { const g = new THREE.SphereGeometry(r, o.seg || 10, 7); if (o.s) g.scale(o.s[0], o.s[2], o.s[1]); this._put(g, lx, ly, z, col, o); },
-  lathe(lx, ly, z, pts, col, o = {}) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), o.seg || 14); if (o.s) g.scale(o.s[0], 1, o.s[1]); this._put(g, lx, ly, z, col, o); },
-  tor(lx, ly, z, R, r, col, o = {}) { const g = new THREE.TorusGeometry(R, r, 5, o.seg || 18); g.rotateX(H90 + (o.tilt || 0)); this._put(g, lx, ly, z, col, o); },
+  lathe(lx, ly, z, pts, col, o = {}) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(Math.max(p[0], 0.001), p[1])), o.seg || 14, ...(o.phi || [])); if (o.s) g.scale(o.s[0], 1, o.s[1]); this._put(g, lx, ly, z, col, o); },
+  tor(lx, ly, z, R, r, col, o = {}) { const g = new THREE.TorusGeometry(R, r, 5, o.seg || 18, o.arc || PI * 2); g.rotateX(H90 + (o.tilt || 0)); this._put(g, lx, ly, z, col, o); },
   ex(shape, t, lx, ly, z, col, o = {}) { const g = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 12 }); g.translate(0, 0, -t / 2); this._put(g, lx, ly, z, col, o); },
   tx(name, lx, ly, z0, z1, w, d, o = {}) {
     const t = this.tt(), [x, y] = this._w(lx, ly), h = z1 - z0, g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), uv = g.attributes.uv, S = TEXSIZE[name];
@@ -454,14 +454,14 @@ function fluteCounter(L, x, y, rot, w = 200, d = 70) { L.at(x, y, rot, () => { L
 function ovalTable(L, x, y, rot, len = 170, d = 70) { L.at(x, y, rot, () => { const a = (len - d) / 2; L.cy(0, 0, 0, 74, 20, K.trav, { seg: 20, s: [len / 95, 1] }); L.b(0, 0, 74, 78, len - d, d, K.walnut); L.b(0, 0, 78, 97, len - d, d - 3, K.white, { m: 'clear' });
   for (const s of [-1, 1]) { L.cy(s * a, 0, 74, 78, d / 2, K.walnut, { seg: 20 }); L.cy(s * a, 0, 78, 97, d / 2 - 1.5, K.white, { m: 'clear', seg: 20 }); L.tor(s * a, 0, 97, d / 2 - 1.5, 0.9, K.brass, { m: 'metal', seg: 24 }); }
   L.b(0, 0, 78, 80, len - 14, d - 14, K.cream); for (const sy of [-1, 1]) L.b(0, sy * (d / 2 - 1.5), 96, 98, len - d, 1.8, K.brass, { m: 'metal' }); L.b(0, 0, 94, 95.2, len - d, 2, K.glowC, { m: 'glow' }); _jewels(L, len - 34, d - 24, 80, Math.round(len / 36)); }); }
-function vitrine(L, x, y, rot, styles = ['sage', 'cream'], w = 110, h = 225, d = 34, back = K.terra) { L.at(x, y, rot, () => { const ry = 30, H = h - 72;
+function vitrine_v1(L, x, y, rot, styles = ['sage', 'cream'], w = 110, h = 225, d = 34, back = K.terra) { L.at(x, y, rot, () => { const ry = 30, H = h - 72;
   L.b(0, d / 2, 0, 6, w - 6, d - 4, K.char); L.b(0, d / 2, 6, 72, w, d, K.walnut); for (const s of [-1, 1]) L.sp(s * w * .2, d + .6, 46, 1.8, K.brass, { m: 'metal', seg: 6 });
   L.ex(archShape(w - 6, H - 3, ry - 2), 2, 0, 1.4, 72, back); for (const s of [-1, 1]) L.b(s * (w / 2 - 2), d / 2, 72, h - ry, 4, d, K.walnut); L.b(0, d / 2, 72, 74, w - 8, d - 4, K.pad);
   L.ex(archFrame(w, H, ry, 7), 4, 0, d - 2, 72, K.walnut); L.ex(archFrame(w - 12, H - 6, ry - 5, 1.6), 1.2, 0, d + .4, 78, K.brass, { m: 'metal' });
   const zs = 72 + H * 0.5; L.b(0, d / 2, zs, zs + 1.5, w - 8, d - 5, K.white, { m: 'clear' }); L.b(0, d - 2.5, 74, h - ry, w - 14, 0.8, K.white, { m: 'clear' });
   _bust(L, -w * .2, d / 2, 74, styles[0], 0.95); _bust(L, w * .2, d / 2, 74, styles[1], 0.8, 'muse'); _bust(L, 0, d / 2, zs + 1.5, styles[1], 0.9); _bust(L, -w * .28, d / 2 + 2, zs + 1.5, 'char', 0.8, 'hand');
   for (const s of [-1, 1]) L.b(s * (w / 2 - 6), d - 6, 76, h - ry - 4, 1.4, 1.4, K.glowC, { m: 'glow' }); L.sp(0, d - 2, h + 3, 3.2, K.brass, { m: 'metal', seg: 8 }); L.bulb(0, d - 4, h - 40); }); }
-function pedestal(L, x, y, style = 'char', kind = 'neck') { L.at(x, y, 0, () => { L.b(0, 0, 0, 6, 40, 40, K.char); L.tx('flute', 0, 0, 6, 100, 44, 44); L.b(0, 0, 100, 102, 46, 46, K.brass, { m: 'metal' }); L.b(0, 0, 102, 166, 42, 42, K.white, { m: 'clear' }); L.b(0, 0, 166, 168, 46, 46, K.brass, { m: 'metal' }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) L.b(sx * 21, sy * 21, 102, 166, 1.2, 1.2, K.brass, { m: 'metal' }); L.b(0, 0, 164.5, 166, 30, 30, K.glowC, { m: 'glow' }); L.bulb(0, 0, 150, 60); L.b(0, 0, 102, 104, 30, 30, K.pad); _bust(L, 0, 0, 104, style, 1.2, kind); }); }
+function pedestal_v1(L, x, y, style = 'char', kind = 'neck') { L.at(x, y, 0, () => { L.b(0, 0, 0, 6, 40, 40, K.char); L.tx('flute', 0, 0, 6, 100, 44, 44); L.b(0, 0, 100, 102, 46, 46, K.brass, { m: 'metal' }); L.b(0, 0, 102, 166, 42, 42, K.white, { m: 'clear' }); L.b(0, 0, 166, 168, 46, 46, K.brass, { m: 'metal' }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) L.b(sx * 21, sy * 21, 102, 166, 1.2, 1.2, K.brass, { m: 'metal' }); L.b(0, 0, 164.5, 166, 30, 30, K.glowC, { m: 'glow' }); L.bulb(0, 0, 150, 60); L.b(0, 0, 102, 104, 30, 30, K.pad); _bust(L, 0, 0, 104, style, 1.2, kind); }); }
 function island(L, x, y, r = 115) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 5, r - 9, K.glowW, { m: 'glow', seg: 36 }); L.cy(0, 0, 5, 80, r, K.trav, { seg: 36 }); L.cy(0, 0, 80, 83, r + 2, K.cream, { seg: 36 }); L.cy(0, 0, 83, 104, r - 5, K.white, { m: 'clear', seg: 36 }); L.tor(0, 0, 104, r - 5, 1.2, K.brass, { m: 'metal', seg: 40 });
   L.cy(0, 0, 83, 120, r * .4, K.trav, { seg: 28 }); L.tor(0, 0, 102, r * .4 + 3, 1, K.glowC, { m: 'glow', seg: 30 }); L.bulb(0, 0, 110, r * 1.9); _bust(L, 0, 0, 120, 'char', 2.1, 'muse'); _blossoms(L, -r * .22, -r * .1, 120, .8);
   for (let i = 0; i < 9; i++) { const a = i * 0.698, lx = Math.cos(a) * r * .7, ly = Math.sin(a) * r * .7; L.cy(lx, ly, 83, 85, 9, K.pad, { seg: 12 }); _bust(L, lx, ly, 85, pick(['sage', 'cream', 'floral', 'taupe']), 0.42, ['neck', 'hand', 'muse'][i % 3]); } }); }
@@ -470,7 +470,7 @@ function chandelier(L, x, y, z, r, top) { L.at(x, y, 0, () => { L.bulb(0, 0, z +
   for (let i = 0; i < 4; i++) { const a = i * H90 + .4; L.b(Math.cos(a) * r * .5, Math.sin(a) * r * .5, z + 9.5, z + 10.5, r, 0.8, K.brass, { m: 'metal', rot: a }); } }); }
 function pendants(L, x, y, top, zs) { L.at(x, y, 0, () => zs.forEach((z, i) => { const a = i * 2.4, r = i ? 16 + (i % 3) * 7 : 0, lx = Math.cos(a) * r, ly = Math.sin(a) * r; L.cy(lx, ly, z + 8, top, 0.5, K.brass, { m: 'metal', seg: 5 }); L.sp(lx, ly, z, 6.5, K.glowW, { m: 'glow', s: [1, 1, 1.4], seg: 9 }); L.bulb(lx, ly, z, i ? 0 : 150); })); }
 function floorLamp(L, x, y) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 3, 14, K.brass, { m: 'metal' }); L.cy(0, 0, 3, 150, 1.1, K.brass, { m: 'metal', seg: 6 }); L.cy(0, 0, 140, 170, 17, K.glowW, { m: 'glow', r2: 12, seg: 16 }); L.bulb(0, 0, 155, 110); }); }
-function plant(L, x, y, h = 150, pot = K.char) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 42, 17, pot, { r2: 22, seg: 14 }); L.cy(0, 0, 40, h * .6, 2, K.walnutD, { seg: 6 }); for (let i = 0; i < 9; i++) { const a = i * 2.4 + rnd(), z = h * (.5 + .05 * i), r = 15 + (i % 3) * 5; L.sp(Math.cos(a) * r, Math.sin(a) * r, z, h * .13, i % 2 ? K.green : K.greenD, { s: [1.9, .6, .75], rot: a, seg: 7 }); } }); }
+function plant_v1(L, x, y, h = 150, pot = K.char) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 42, 17, pot, { r2: 22, seg: 14 }); L.cy(0, 0, 40, h * .6, 2, K.walnutD, { seg: 6 }); for (let i = 0; i < 9; i++) { const a = i * 2.4 + rnd(), z = h * (.5 + .05 * i), r = 15 + (i % 3) * 5; L.sp(Math.cos(a) * r, Math.sin(a) * r, z, h * .13, i % 2 ? K.green : K.greenD, { s: [1.9, .6, .75], rot: a, seg: 7 }); } }); }
 function trough(L, x0, y0, x1, y1, z, h = 35) { L.r(x0, y0, x1, y1, z, z + h, K.trav, null, K.greenD); const n = Math.round(Math.max(x1 - x0, y1 - y0) / 34); for (let i = 0; i < n; i++) { const t = (i + .5) / n; L.at(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0, () => L.sp(0, 0, z + h + 8 + rnd() * 6, 15 + rnd() * 7, i % 2 ? K.green : K.greenD, { s: [1, 1, .75], seg: 7 })); } }
 function mirror(L, x, y, rot, w = 70, h = 195, z = 0, stand = true) { L.at(x, y, rot, () => { L.ex(archFrame(w, h, w * .42, 5), 3.5, 0, 0, z, K.brass, { m: 'metal' }); L.ex(archShape(w - 8, h - 4, w * .42 - 4), 1, 0, -0.5, z + 2, K.silver, { m: 'metal' }); if (stand) { L.b(0, -14, z, z + 3, w * .7, 30, K.brass, { m: 'metal' }); L.b(0, -12, z, z + h * .6, 2.5, 2.5, K.brass, { m: 'metal' }); } }); }
 function art(L, x, y, rot, name, w, h, z) { L.at(x, y, rot, () => { L.b(0, 1.5, z - 5, z + h + 5, w + 10, 3, K.brass, { m: 'metal' }); L.tx(name, 0, 3.4, z, z + h, w, 1); L.b(0, 7, z + h + 12, z + h + 14.5, w * .6, 4, K.brass, { m: 'metal' }); L.b(0, 7, z + h + 10.8, z + h + 12, w * .55, 2.6, K.glowW, { m: 'glow' }); }); }
@@ -499,6 +499,70 @@ function keypad(L, x, y, rot) { L.at(x, y, rot, () => { L.b(0, 1.2, 116, 138, 11
 function techFit(L) { L.at(330, 150, -H90, () => { L.b(0, 12, 20, 200, 110, 22, K.grey); L.b(-30, 23.4, 60, 170, 40, .8, K.steel); L.b(22, 23.4, 60, 170, 40, .8, K.steel); L.b(22, 24.4, 150, 153, 6, 1, C('#3be28f'), { m: 'glow' }); }); }
 
 function gate(L, x0, x1, y) { L.at((x0 + x1) / 2, y, 0, () => { L.tx('flute', 0, 0, 0, 88, x1 - x0, 6); L.b(0, 0, 88, 90.5, x1 - x0 + 2, 8, K.brass, { m: 'metal' }); }); }
+/* ---------- second pass: softer palette, curved furniture, wall panelling, workshop machinery ---------- */
+Object.assign(K, { suede: C('#cdb999'), bronze: C('#8c6f4e'), ivory: C('#efe7d8'), stone: C('#dccfb7'), panel: C('#eadcc5'), rose: C('#d8c6b8'), sage: C('#a9ae98'), sageD: C('#7d8570'), green: C('#63704a'), greenD: C('#465238'), terra: C('#a8704f'), amber: C('#e39b3c'), wax: C('#2f8f6a') });
+Object.assign(BUSTCOL, { sage: C('#bdb8a2'), floral: C('#dccdbb'), terra: K.bronze });
+function _barrel(L, lx, ly, a, col = K.ivory) {      // round-backed club chair on a brass plinth
+  L.cy(lx, ly, 0, 3, 19, K.brass, { m: 'metal', seg: 18 }); L.cy(lx, ly, 3, 30, 23, K.walnut, { seg: 18, r2: 26 }); L.cy(lx, ly, 30, 46, 26.5, col, { seg: 18 });
+  L.lathe(lx, ly, 0, [[24.5, 30], [31, 30], [32, 76], [29, 80], [26, 78], [24.5, 30]], col, { seg: 12, phi: [PI * 0.42, PI * 1.16], rot: a });
+}
+const barrel = (L, x, y, rot, col) => L.at(x, y, 0, () => _barrel(L, 0, 0, rot, col));
+function sofaCurved(L, x, y, rot, len = 150, col = K.ivory) { const sx = len / 88; L.at(x, y, rot, () => {
+  L.cy(0, 4, 0, 12, 36, K.walnutD, { seg: 24, s: [sx, 1] }); L.cy(0, 4, 12, 44, 42, col, { seg: 24, s: [sx, 1] });
+  L.lathe(0, 4, 0, [[38, 12], [46, 12], [47, 78], [43, 82], [39, 80], [38, 12]], col, { seg: 16, phi: [PI * 0.5, PI], s: [sx, 1] });
+  for (const s of [-1, 1]) L.sp(s * len * 0.2, -14, 58, 13, s > 0 ? K.bronze : K.sage, { s: [1, 0.5, 1] }); }); }
+function counter(L, x, y, rot, w = 220, d = 66, h = 82, glass = true) { const a = (w - d) / 2; L.at(x, y, rot, () => {
+  L.b(0, 0, 0, 7, w - d - 6, d - 8, K.char); L.tx('flute', 0, 0, 7, h - 4, w - d, d);
+  for (const s of [-1, 1]) { L.cy(s * a, 0, 0, 7, d / 2 - 4, K.char, { seg: 20 }); L.cy(s * a, 0, 7, h - 4, d / 2, K.walnut, { seg: 20 }); L.cy(s * a, 0, h - 4, h, d / 2 + 2, K.stone, { seg: 24 }); }
+  L.b(0, 0, h - 4, h, w - d, d + 4, K.stone); L.b(0, d / 2 + 0.4, 9, 11, w - d, 1, K.glowW, { m: 'glow' });
+  if (glass) { L.b(0, 0, h, h + 2, w - d - 8, d - 14, K.ivory); L.b(0, 0, h + 2, h + 20, w - d - 4, d - 10, K.white, { m: 'clear' }); for (const s of [-1, 1]) L.b(0, s * (d / 2 - 5.6), h + 19, h + 20.6, w - d - 4, 1.2, K.brass, { m: 'metal' }); L.b(0, -(d / 2 - 9), h + 16, h + 17.2, w - d - 16, 1.6, K.glowC, { m: 'glow' }); _jewels(L, w - d - 26, d - 30, h + 2, Math.round((w - d) / 34)); } }); }
+function vitrine(L, x, y, rot, styles = ['sage', 'cream'], w = 110, h = 225, d = 34, back = K.suede) { L.at(x, y, rot, () => { const ry = 30, H = h - 72;
+  L.b(0, d / 2, 0, 6, w - 6, d - 4, K.char); L.tx('flute', 0, d / 2, 6, 70, w, d); L.b(0, d / 2, 70, 72, w + 2, d + 2, K.brass, { m: 'metal' });
+  L.ex(archShape(w - 6, H - 3, ry - 2), 2, 0, 1.4, 72, back); for (const s of [-1, 1]) L.b(s * (w / 2 - 2), d / 2, 72, h - ry, 4, d, K.stone); L.b(0, d / 2, 72, 74, w - 8, d - 4, K.ivory);
+  L.ex(archFrame(w, H, ry, 7), 4, 0, d - 2, 72, K.stone); L.ex(archFrame(w - 12, H - 6, ry - 5, 1.4), 1.2, 0, d + .4, 78, K.brass, { m: 'metal' });
+  const zs = 72 + H * 0.5; L.b(0, d / 2, zs, zs + 1.2, w - 8, d - 5, K.white, { m: 'clear' }); L.b(0, d - 2.5, 74, h - ry, w - 14, 0.8, K.white, { m: 'clear' });
+  _bust(L, -w * .2, d / 2, 74, styles[0], 0.95); _bust(L, w * .2, d / 2, 74, styles[1], 0.8, 'muse'); _bust(L, 0, d / 2, zs + 1.2, styles[1], 0.9); _bust(L, -w * .28, d / 2 + 2, zs + 1.2, 'char', 0.8, 'hand');
+  for (const s of [-1, 1]) L.b(s * (w / 2 - 6), d - 6, 76, h - ry - 4, 1.2, 1.2, K.glowC, { m: 'glow' }); L.bulb(0, d - 4, h - 40); }); }
+function pedestal(L, x, y, style = 'char', kind = 'neck') { L.at(x, y, 0, () => {   // slender stone column with a lit glass drum on top
+  L.cy(0, 0, 0, 4, 22, K.brass, { m: 'metal', seg: 22 }); L.cy(0, 0, 4, 100, 15, K.stone, { r2: 20, seg: 22 }); L.cy(0, 0, 100, 102, 22, K.brass, { m: 'metal', seg: 24 });
+  L.cy(0, 0, 102, 162, 20.5, K.white, { m: 'clear', seg: 24 }); L.cy(0, 0, 162, 164, 22, K.brass, { m: 'metal', seg: 24 }); L.cy(0, 0, 160.6, 162, 15, K.glowC, { m: 'glow', seg: 18 }); L.bulb(0, 0, 150, 60);
+  L.cy(0, 0, 102, 104, 15, K.ivory, { seg: 18 }); _bust(L, 0, 0, 104, style, 1.15, kind); }); }
+function drumTable(L, x, y, cols = [K.ivory, K.ivory, K.taupe]) { L.at(x, y, 0, () => {
+  L.cy(0, 0, 0, 4, 30, K.brass, { m: 'metal', seg: 24 }); L.cy(0, 0, 4, 70, 26, K.stone, { r2: 32, seg: 24 }); L.cy(0, 0, 70, 74, 50, K.walnut, { seg: 30 }); L.cy(0, 0, 74, 75.5, 44, K.ivory, { seg: 30 });
+  L.cy(0, 0, 75.5, 90, 42, K.white, { m: 'clear', seg: 30 }); L.tor(0, 0, 90, 42, 0.9, K.brass, { m: 'metal', seg: 36 }); L.tor(0, 0, 88, 36, 0.7, K.glowC, { m: 'glow', seg: 30 });
+  for (let i = 0; i < 5; i++) { const a = i * 1.257, lx = Math.cos(a) * 24, ly = Math.sin(a) * 24; _bust(L, lx, ly, 75.5, pick(['cream', 'taupe', 'char']), 0.34, ['neck', 'hand', 'muse'][i % 3]); }
+  cols.forEach((c, i) => { const a = -H90 + (i - (cols.length - 1) / 2) * (cols.length > 3 ? 1.57 : 2.094) + PI; _barrel(L, Math.cos(a) * 88, Math.sin(a) * 88, a + H90, c); }); }); }
+function disc(L, name, cx, cy, r, z = 2.4) { const p = []; for (let i = 0; i < 40; i++) p.push([cx + Math.cos(i * PI / 20) * r, cy + Math.sin(i * PI / 20) * r]); L.flt(name, p, z); L.at(cx, cy, 0, () => L.cy(0, 0, z - 0.8, z - 0.3, r + 3, K.taupe, { seg: 40 })); }
+// raised plaster panelling on a wall face: wall = 'x' (face at x = pos, running in y) or 'y'; dir = which way the face looks
+function panels(L, wall, pos, a, b, dir, H = 330) { const n = Math.max(1, Math.round((b - a) / 150)), wd = (b - a) / n;
+  const put = (u0, u1, z0, z1, t, col, m) => wall === 'x' ? L.r(Math.min(pos, pos + dir * t), u0, Math.max(pos, pos + dir * t), u1, z0, z1, col, m) : L.r(u0, Math.min(pos, pos + dir * t), u1, Math.max(pos, pos + dir * t), z0, z1, col, m);
+  wall === 'x' ? L.tx('plaster', pos + dir * 0.7, (a + b) / 2, 0, H, 1.4, b - a) : L.tx('plaster', (a + b) / 2, pos + dir * 0.7, 0, H, b - a, 1.4);
+  put(a, b, 0, 12, 2.6, K.panel); put(a, b, 94, 98, 3, K.panel); put(a, b, H, H + 3, 3.4, K.brass, 'metal');
+  for (let i = 0; i < n; i++) for (const [z0, z1] of [[22, 84], [110, H - 14]]) { const u0 = a + i * wd + 12, u1 = a + (i + 1) * wd - 12; put(u0, u1, z0, z0 + 2.4, 2.6, K.panel); put(u0, u1, z1 - 2.4, z1, 2.6, K.panel); put(u0, u0 + 2.4, z0, z1, 2.6, K.panel); put(u1 - 2.4, u1, z0, z1, 2.6, K.panel); } }
+function slatArc(L, cx, cy, R, a0, a1, h = 215) { const n = Math.round(R * (a1 - a0) / 10); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; L.at(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 0, () => L.cy(0, 0, 4, h, 2.8, K.walnut, { seg: 6 })); }
+  L.at(cx, cy, 0, () => { for (const z of [2, h]) L.tor(0, 0, z, R, 3.4, K.brass, { m: 'metal', seg: 40, arc: a1 - a0, rot: a0 }); }); }
+function plant(L, x, y, h = 150, pot = K.stone) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 40, 15, pot, { r2: 20, seg: 16 }); L.cy(0, 0, 40, 43, 21, pot, { seg: 16 }); for (let k = 0; k < 3; k++) L.cy(k * 3 - 3, k * 2 - 2, 40, h * (.55 + k * .1), 1.3, K.walnutD, { seg: 5 });
+  for (let i = 0; i < 22; i++) { const a = i * 2.4 + rnd(), z = h * (.42 + .028 * i), r = 9 + (i % 4) * 5 + rnd() * 4; L.sp(Math.cos(a) * r, Math.sin(a) * r, z, h * .075, i % 3 ? K.green : K.greenD, { s: [2.1, .28, .9], rot: a, seg: 6 }); } }); }
+// ---- workshop machinery (schematic but recognisable) ----
+const M_ = (L, x, y, rot, fn) => L.at(x, y, rot, fn);
+const stand = (L, w, d, h = 80, col = K.grey) => { L.b(0, 0, 0, h, w, d, col); L.b(0, 0, h, h + 3, w + 3, d + 3, K.steel); };
+function rollingMill(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 70, 50, 75, K.walnut); for (const s of [-1, 1]) L.b(s * 16, 0, 78, 125, 6, 24, K.safe); for (const z of [92, 106]) L.b(0, 0, z - 5, z + 5, 30, 10, K.steel); L.tor(0, -6, 133, 11, 1.6, K.char, { seg: 16 }); L.cy(0, -6, 125, 133, 1.5, K.char, { seg: 6 }); }); }
+function laserWelder(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 0, 105, 62, 78, K.white); L.b(0, 12, 105, 132, 54, 44, K.white); L.b(0, 35, 96, 122, 40, 1.2, K.char); L.b(0, 30, 132, 150, 16, 14, K.char); L.b(0, 39.6, 70, 82, 30, 0.8, K.screen); _stool(L, 0, 68, K.taupe); }); }
+function hydPress(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 64, 50, 80, K.walnut); for (const s of [-1, 1]) L.cy(s * 18, 0, 83, 140, 2.6, K.steel, { seg: 8 }); L.b(0, 0, 138, 146, 48, 22, K.safe); L.cy(0, 0, 112, 138, 7, K.steel, { seg: 10 }); L.b(0, 0, 83, 92, 40, 22, K.safe); }); }
+function polisher(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 120, 58, 86, K.walnut); L.b(0, -4, 89, 108, 30, 22, K.safe); for (const s of [-1, 1]) { L.cy(s * 30, -4, 91, 107, 10, K.ivory, { seg: 14 }); L.b(s * 30, -10, 89, 124, 34, 40, K.grey, { m: 'clear' }); }
+  L.b(0, -20, 124, 150, 112, 16, K.grey); L.cy(0, -20, 150, 250, 9, K.grey, { seg: 10 }); L.b(40, -24, 150, 153, 18, 6, K.glowC, { m: 'glow' }); _stool(L, 0, 56, K.taupe); }); }
+function tumbler(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 66, 50, 70); L.cy(0, 0, 73, 108, 20, K.white, { m: 'clear', seg: 16 }); L.cy(0, 0, 73, 92, 18, K.steel, { seg: 14 }); L.cy(0, 0, 108, 111, 21, K.char, { seg: 16 }); L.b(0, 25.4, 40, 56, 30, 0.8, K.screen); }); }
+function ultrasonic(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 130, 54, 86); L.b(-34, 0, 89, 112, 46, 34, K.steel); L.b(-34, 0, 112, 113, 40, 28, K.screen); L.cy(30, 0, 89, 128, 13, K.steel, { seg: 14 }); L.cy(30, 12, 122, 126, 1.5, K.char, { seg: 6, r2: 1.5 }); L.b(52, -8, 89, 96, 18, 26, K.ivory); }); }
+function platingBench(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 150, 58, 86); for (let i = 0; i < 4; i++) L.cy(-48 + i * 32, 2, 89, 109, 10, [K.amber, K.screen, K.white, K.wax][i], { m: 'clear', seg: 12 }); L.b(0, -20, 150, 180, 150, 22, K.grey); for (const s of [-1, 1]) L.b(s * 74, -4, 89, 150, 2, 50, K.white, { m: 'clear' }); L.cy(0, -20, 180, 250, 9, K.grey, { seg: 10 }); L.b(60, 20, 89, 104, 22, 16, K.char); }); }
+function dustCollector(L, x, y) { M_(L, x, y, 0, () => { L.cy(0, 0, 0, 120, 26, K.safe, { seg: 16 }); L.cy(0, 0, 120, 150, 26, K.steel, { r2: 12, seg: 16 }); L.cy(0, 0, 150, 250, 9, K.grey, { seg: 10 }); }); }
+function waxInjector(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 110, 60, 86, K.walnut); L.cy(-22, -6, 89, 130, 16, K.safe, { seg: 14 }); L.cy(-22, -6, 130, 134, 17, K.steel, { seg: 14 }); L.b(-22, 14, 100, 106, 8, 12, K.brass, { m: 'metal' }); L.b(-22, -6, 134, 146, 10, 10, K.char); for (let i = 0; i < 3; i++) L.b(20 + i * 13, 0, 89, 95, 10, 16, K.terra); for (let i = 0; i < 4; i++) L.sp(16 + i * 9, 18, 91, 2.2, K.wax, { seg: 5 }); _stool(L, 0, 58, K.taupe); }); }
+function vulcanizer(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 80, 56, 80, K.walnut); for (const s of [-1, 1]) L.cy(s * 20, 0, 83, 138, 2.4, K.steel, { seg: 8 }); L.b(0, 0, 83, 94, 50, 34, K.safe); L.b(0, 0, 104, 114, 50, 34, K.safe); L.b(0, 0, 136, 142, 54, 20, K.safe); L.tor(0, 0, 150, 13, 1.6, K.char, { seg: 16 }); L.cy(0, 0, 114, 150, 2, K.steel, { seg: 6 }); }); }
+function kiln(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 0, 70, 84, 60, K.char); L.b(0, 0, 70, 150, 80, 58, K.safe); L.b(0, 29.4, 84, 134, 50, 0.8, C('#ff7a2e'), { m: 'glow' }); L.b(0, 30, 80, 138, 58, 0.6, K.char); L.b(30, 30, 142, 148, 14, 1, K.screen); L.cy(0, -10, 150, 250, 8, K.grey, { seg: 10 }); L.bulb(0, 34, 110, 70); }); }
+function castingMachine(L, x, y) { M_(L, x, y, 0, () => { L.b(0, 0, 0, 96, 84, 70, K.safe); L.b(0, 0, 96, 100, 88, 74, K.steel); L.cy(-18, 0, 100, 124, 15, K.steel, { seg: 14 }); L.cy(-18, 0, 124, 126, 12, C('#ff9a3c'), { m: 'glow', seg: 12 }); L.cy(22, 0, 100, 118, 13, K.char, { seg: 14 }); L.b(0, 35.4, 60, 84, 44, 0.8, K.screen); L.bulb(-18, 0, 128, 60); }); }
+function printerBank(L, x, y, rot, n = 3) { M_(L, x, y, rot, () => { stand(L, n * 44 + 8, 50, 80, K.char); for (let i = 0; i < n; i++) { const lx = (i - (n - 1) / 2) * 44; L.b(lx, 0, 83, 100, 34, 34, K.char); L.b(lx, 0, 100, 136, 32, 32, K.amber, { m: 'clear' }); L.b(lx, 0, 100, 108, 14, 14, K.wax); } }); }
+function cncMill(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 0, 80, 80, 66, K.white); L.b(0, 0, 80, 140, 80, 66, K.white, { m: 'clear' }); L.b(0, 0, 140, 146, 82, 68, K.white); L.b(0, 0, 80, 92, 40, 30, K.steel); L.cy(0, 0, 96, 136, 4, K.steel, { seg: 8 }); L.b(-28, 33.4, 40, 60, 18, 0.8, K.screen); }); }
+function cadDesk(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 72, 75, 112, 66, K.oak); for (const s of [-1, 1]) L.b(s * 52, 0, 0, 72, 3, 58, K.char); _monitor(L, -24, -14, 75, 0.12); _monitor(L, 30, -14, 75, -0.12); L.b(0, 10, 75, 76.5, 36, 12, K.char); L.b(40, 16, 75, 76, 16, 20, K.ivory); _ochair(L, 0, 62, PI, K.sageD); }); }
+function stoneTable(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 120, 54, 80, K.walnut); L.b(-26, 0, 83, 86, 50, 36, K.glowC, { m: 'glow' }); for (let i = 0; i < 9; i++) L.sp(-42 + (i % 3) * 16, -10 + Math.floor(i / 3) * 10, 87, 1.6, [K.white, K.ruby, K.emerald][i % 3], { m: 'metal', seg: 5 }); L.b(34, 0, 83, 100, 26, 22, K.char); L.b(34, 0, 100, 101, 18, 16, K.steel); _stool(L, 0, 56, K.taupe); }); }
 
 /* ================================================================== */
 /*  Furnishing, floor by floor (nothing here changes walls or rooms)  */
@@ -510,69 +574,65 @@ function furnishB(L) {
 
 function furnishG(L) {
   const HH = 510;
-  // ---- floors: travertine for clients, dark chevron timber behind the counters (the quiet "staff only" cue)
-  L.maxLamps = 6;
-  L.flt('oak', [[396, 905], [1800, 905], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
-  L.flt('chevron', [[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 905], [396, 905]]);
-  L.r(396, 903, 1800, 907, 1.8, 2.6, K.brass, 'metal');
+  // ---- floors: light oak for clients; herringbone behind the counters is the quiet "staff side" cue
+  L.maxLamps = 7;
+  L.flt('oak', [[396, 905], [1385, 905], [1385, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
+  L.flt('chevron', [396, 778, 1385, 905]); L.r(396, 903, 1385, 907, 1.8, 2.6, K.brass, 'metal');
   L.flt('oak', [828, 1418, 1068, 1570]); runner(L, 858, 1440, 1038, 1540);
-  // ---- rear wall: arched wall vitrines with terracotta silk backs
-  [615, 725, 835, 945, 1055].forEach((x, i) => vitrine(L, x, 778, 0, [['sage', 'cream'], ['floral', 'char'], ['cream', 'taupe']][i % 3], 104));
-  [1281, 1391, 1501].forEach((x, i) => vitrine(L, x, 778, 0, [['char', 'sage'], ['cream', 'floral'], ['taupe', 'cream']][i], 104));
-  // ---- sit-down sales counters: staff behind, clients seated in front
-  for (const [x, w] of [[670, 220], [940, 220], [1250, 200], [1510, 200]]) {
-    fluteCounter(L, x, 940, 0, w, 70);
-    for (const dx of [-w / 4, w / 4]) { chair(L, x + dx, 1012, PI); }
-    stool(L, x, 868, K.taupe);
+  // ---- rear wall: stone-framed arched niches, the atelier corner with the logo above, and the staff counters
+  [[600, ['cream', 'char']], [712, ['taupe', 'cream']], [1300, ['char', 'cream']]].forEach(([x, st]) => vitrine(L, x, 778, 0, st, 104));
+  L.tx('flute', 940, 780, 0, 255, 300, 4); L.b(940, 782, 255, 258, 304, 8, K.brass, { m: 'metal' });
+  L.at(940, 782.4, 0, () => { L.b(0, 0.4, 148, 248, 204, 1.6, K.brass, { m: 'metal' }); L.tx('logo', 0, 1.4, 151, 245, 198, 1); L.b(0, 1, 143, 145, 180, 1.6, K.glowW, { m: 'glow' }); L.bulb(0, 20, 200, 0); });
+  bench(L, 878, 818, 0, 'file'); bench(L, 1004, 818, 0, 'set');                 // a goldsmith and a setter work here in view of the clients
+  for (const [x, w, kind] of [[670, 220, 0], [940, 230, 1], [1250, 220, 0]]) {
+    counter(L, x, 940, 0, w, 66);
+    for (const dx of [-w / 4.2, w / 4.2]) barrel(L, x + dx, 1016, PI, kind ? K.taupe : K.ivory);
+    if (!kind) stool(L, x, 866, K.taupe);
   }
-  gate(L, 782, 828, 940); gate(L, 1052, 1148, 940); gate(L, 1352, 1408, 940); gate(L, 1612, 1700, 940);
+  L.at(940, 940, 0, () => { _books(L, 78, 0, 102, 2, 0.1); });
+  gate(L, 786, 822, 940); gate(L, 1058, 1136, 940); gate(L, 1364, 1385, 940);
+  L.tx('flute', 1385, 876, 0, 215, 6, 196); L.r(1381, 778, 1389, 974, 215, 218, K.brass, 'metal');
   // ---- the safe side: one continuous fluted walnut wall; the lobby door is a flush panel in it, opened from a keypad
   L.tx('flute', 397.6, 1000, 0, 255, 3.2, 444); L.r(396, 778, 400, 1222, 255, 258, K.brass, 'metal');
   L.r(376, 778, 394, 898, 0, 210, K.walnut); keypad(L, 399.2, 912, -H90);
-  // ---- reception / billing desk facing the entrance, logo wall behind it
-  ['art1', 'art2', 'art3'].forEach((n, i) => art(L, 948 + (i - 1) * 92, 1155, PI, n, 64, 80, 150));
-  L.at(948, 1162, 0, () => {
-    L.b(0, 0, 0, 8, 290, 16, K.char); L.tx('flute', 0, 0, 8, 280, 300, 14); L.b(0, 0, 280, 284, 304, 18, K.brass, { m: 'metal' });
-    L.b(0, 8, 132, 268, 256, 2.4, K.brass, { m: 'metal' }); L.tx('logo', 0, 9.6, 136, 264, 248, 1.2); L.bulb(0, 30, 215, 0);
-    L.b(0, 9, 126, 129, 230, 2, K.glowW, { m: 'glow' });
-    for (const s of [-1, 1]) L.b(s * 138, 10, 30, 250, 3, 2, K.glowW, { m: 'glow' });
-  });
-  L.at(948, 1262, 0, () => {
-    L.b(0, 0, 0, 6, 232, 62, K.char); L.tx('flute', 0, 14, 6, 104, 240, 42); L.tx('trav', 0, 12, 104, 110, 250, 52);
-    L.b(0, -22, 6, 76, 240, 30, K.walnut); L.b(0, 35.6, 12, 14, 236, 1, K.glowW, { m: 'glow' });
-    _monitor(L, -60, -24, 76, PI); L.b(40, -24, 76, 84, 34, 26, K.char); _blossoms(L, 96, 12, 110, 0.75); _bowl(L, -96, 12, 110); _books(L, -30, 14, 110, 2, 0);
-    _ochair(L, -50, -64, 0, K.taupe); _ochair(L, 50, -64, 0, K.taupe);
-  });
-  pendants(L, 948, 1270, HH, [330, 300, 350, 285, 320]);
-  // ---- consultation tables with seating, between the entrance and the bridal parlour
-  for (const y of [1150, 1420]) { ovalTable(L, 624, y, H90, 176, 70); for (const dy of [-38, 38]) { chair(L, 560, y + dy, -H90); chair(L, 688, y + dy, H90); } }
-  chandelier(L, 624, 1285, 335, 58, HH); runner(L, 540, 1070, 708, 1230); runner(L, 540, 1340, 708, 1500);
   for (const y of [960, 1075, 1190]) sconce(L, 400.5, y, -H90, 200);
-  // ---- round travertine island with the muse bust
-  island(L, 1300, 1255, 108); chandelier(L, 1300, 1255, 345, 70, HH);
-  // ---- lounge: sofa, armchairs, and the "making of a jewel" gallery on a damask wall
-  L.tx('damask', 1798.4, 1290, 0, 340, 3, 440); L.r(1795, 1070, 1800, 1510, 340, 344, K.brass, 'metal');
-  ['art0', 'art1', 'art2', 'art3', 'art4'].forEach((n, i) => art(L, 1796.5, 1118 + i * 86, H90, n, 70, 88, 172));
-  runner(L, 1490, 1140, 1785, 1440); sconce(L, 1796, 1086, H90, 215); sconce(L, 1796, 1496, H90, 215); sideTable(L, 1762, 1150); sideTable(L, 1762, 1430, false);
-  credenza(L, 1778, 985, H90, 130, 40, 84);
-  sofa(L, 1752, 1290, H90, 240, C('#b8a488')); armchair(L, 1545, 1215, -H90 - 0.25, K.sage); armchair(L, 1545, 1365, -H90 + 0.25, K.sage);
-  L.at(1645, 1290, 0, () => { L.cy(0, 0, 0, 34, 30, K.trav, { seg: 24 }); L.cy(0, 0, 34, 38, 44, K.walnut, { seg: 28 }); _blossoms(L, 8, -6, 38, 0.6); _books(L, -18, 12, 38, 3); _bowl(L, 10, 22, 38); });
-  floorLamp(L, 1500, 1120); plant(L, 1768, 1458, 125, K.trav); plant(L, 1765, 890, 150, K.trav); plant(L, 430, 1650, 140, K.trav); plant(L, 1740, 1655, 120, K.trav);
-  // ---- shop windows: jewellery on mannequins, set back from the glass
-  for (const [x, st, k] of [[1320, 'char', 'muse'], [1440, 'sage', 'neck'], [1560, 'floral', 'neck']]) pedestal(L, x, 1600, st, k);
-  L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.trav, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
-  L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'floral')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'sage')); L.Z = 0;
-  // ---- showroom lighting: track spots on the merchandise, pendants and chandeliers for the warm ambient layer
-  track(L, 570, 985, 1600, 985, 330, 12); track(L, 1262, 1610, 1620, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
-  for (const [x0, x1, y] of [[570, 1600, 985], [1262, 1620, 1610], [450, 640, 1600]]) for (const x of [x0 + 20, x1 - 20]) L.at(x, y, 0, () => L.cy(0, 0, 333, HH, 0.6, K.char, { seg: 5 }));
-  L.light(1010, 940, 280, 1.2, 13); L.light(948, 1280, 300, 1.1, 9); L.light(624, 1285, 320, 1, 9); L.light(1300, 1255, 330, 1.2, 10); L.light(1640, 1290, 260, 1, 9);
+  // ---- concierge and billing desk on the entrance axis: low and curved, so the eye runs past it to the atelier and the logo
+  L.at(948, 1232, 0, () => { L.tx('deskmark', 0, 33.6, 30, 84, 108, 1); _monitor(L, -52, -14, 104, PI); _blossoms(L, 70, 4, 104, 0.7); _bowl(L, 20, 6, 104); });
+  counter(L, 948, 1232, 0, 240, 64, 104, false); barrel(L, 900, 1170, 0, K.taupe); barrel(L, 996, 1170, 0, K.taupe);
+  pendants(L, 948, 1232, HH, [330, 300, 350, 285, 320]);
+  // ---- two round consultation tables, each with three club chairs
+  drumTable(L, 610, 1140); drumTable(L, 620, 1430); disc(L, 'rug', 610, 1140, 135); disc(L, 'rug', 620, 1430, 135);
+  chandelier(L, 615, 1285, 340, 56, HH);
+  // ---- hero island under the halo chandelier
+  disc(L, 'trav', 1235, 1275, 150, 1.9); L.at(1235, 1275, 0, () => L.tor(0, 0, 2.2, 150, 1.4, K.brass, { m: 'metal', seg: 48 }));
+  island(L, 1235, 1275, 96); chandelier(L, 1235, 1275, 350, 78, HH); chandelier(L, 1235, 1275, 395, 46, HH);
+  // ---- private viewing salon behind a curved slatted screen (staff reach it from the counter side)
+  slatArc(L, 1640, 1010, 190, 1.4, 3.5); disc(L, 'rug', 1640, 1010, 150);
+  drumTable(L, 1640, 1010, [K.taupe, K.ivory, K.ivory, K.taupe]); vitrine(L, 1500, 778, 0, ['cream', 'taupe'], 104);
+  mirror(L, 1796, 1010, H90, 70, 190, 20, false); L.at(1770, 1130, 0, () => { L.cy(0, 0, 0, 78, 5, K.brass, { m: 'metal', seg: 8 }); L.cy(0, 0, 78, 81, 24, K.stone, { seg: 20 }); _vase(L, 0, 0, 81, 0.8, K.ivory); });
+  pendants(L, 1640, 1010, HH, [300, 275, 320]); sconce(L, 1796, 930, H90, 200); sconce(L, 1796, 1090, H90, 200);
+  // ---- small client lounge by the window, under the "making of a jewel" gallery on a panelled wall
+  panels(L, 'x', 1800, 1215, 1505, -1, 330);
+  ['art0', 'art2', 'art3'].forEach((n, i) => art(L, 1794.5, 1262 + i * 98, H90, n, 62, 78, 176));
+  ['art1', 'art4'].forEach((n, i) => art(L, 400.5, 1018 + i * 115, -H90, n, 62, 78, 172));
+  disc(L, 'rug', 1690, 1400, 118); sofaCurved(L, 1748, 1400, H90, 150, K.ivory); barrel(L, 1608, 1352, -H90 - 0.5, K.taupe);
+  L.at(1665, 1415, 0, () => { L.cy(0, 0, 0, 36, 20, K.stone, { r2: 24, seg: 20 }); L.cy(0, 0, 36, 39, 30, K.walnut, { seg: 24 }); _books(L, -8, 6, 39, 2); _bowl(L, 10, -8, 39); });
+  sideTable(L, 1768, 1300); plant(L, 1768, 1492, 120); plant(L, 1770, 1240, 150); plant(L, 432, 1650, 140); plant(L, 1750, 1655, 120);
+  // ---- shop windows: jewellery on mannequins and slender column cases, set back from the glass
+  for (const [x, st, k] of [[1320, 'char', 'muse'], [1440, 'cream', 'neck'], [1560, 'taupe', 'neck']]) pedestal(L, x, 1605, st, k);
+  L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.stone, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
+  L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'cream')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'char')); L.Z = 0;
+  // ---- lighting: track spots on the merchandise, pendants and chandeliers for the warm ambient layer
+  track(L, 570, 985, 1370, 985, 330, 10); track(L, 1262, 1610, 1620, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
+  for (const [x0, x1, y] of [[570, 1370, 985], [1262, 1620, 1610], [450, 640, 1600]]) for (const x of [x0 + 20, x1 - 20]) L.at(x, y, 0, () => L.cy(0, 0, 333, HH, 0.6, K.char, { seg: 5 }));
+  L.light(940, 950, 280, 1.2, 13); L.light(948, 1280, 300, 1.1, 9); L.light(615, 1285, 320, 1, 9); L.light(1235, 1275, 330, 1.2, 10); L.light(1640, 1010, 260, 1.05, 8); L.light(1690, 1400, 250, 1, 8);
   // ---- bridal parlour (raised 15 cm): sage botanical wall, extra showcases, loveseat, mirror in the corner
   L.Z = 15;
-  L.flt('chevron', [23, 1222, 390, 1643], 0.8); runner(L, 120, 1310, 340, 1560, 1.6); sideTable(L, 62, 1325); sconce(L, 368, 1612, H90, 190); plant(L, 350, 1622, 120, K.trav);
+  L.flt('chevron', [23, 1222, 390, 1643], 0.8); runner(L, 120, 1310, 340, 1560, 1.6); sideTable(L, 62, 1325); sconce(L, 368, 1612, H90, 190); plant(L, 350, 1622, 120, K.stone);
   L.tx('mural', 24.6, 1432, 0, 300, 2.4, 420); L.r(23, 1222, 26.4, 1643, 300, 303, K.brass, 'metal');
   [88, 200, 312].forEach((x, i) => vitrine(L, x, 1222, 0, [['floral', 'cream'], ['cream', 'floral'], ['cream', 'taupe']][i], 104, 225, 34, K.sage));
-  sofa(L, 72, 1440, -H90, 170, K.rose);
-  salesTable(L, 225, 1420, 0, 150, 68); chair(L, 225, 1358, 0, K.sage); chair(L, 190, 1484, PI, K.sage); chair(L, 260, 1484, PI, K.sage);
+  sofa(L, 72, 1440, -H90, 170, K.ivory);
+  salesTable(L, 225, 1420, 0, 150, 68); barrel(L, 225, 1352, 0, K.taupe); barrel(L, 188, 1490, PI, K.sage); barrel(L, 264, 1490, PI, K.sage);
   mirror(L, 66, 1596, PI - 0.75, 74, 200); L.at(322, 1590, 0, () => _form(L, 0, 0, 0, 'cream'));
   chandelier(L, 215, 1440, 320, 52, HH - 15); _lampHere(L, 215, 1440, 300, 1.1);
   L.Z = 15;
@@ -586,20 +646,20 @@ function furnishG(L) {
   drawers(L, 213, 1164, PI, 280, 40, 200); drawers(L, 90, 1040, -H90, 150, 40, 200); drawers(L, 336, 1040, H90, 150, 40, 200);
   L.at(213, 1040, 0, () => { L.b(0, 0, 0, 86, 90, 56, K.char); L.b(0, 0, 86, 89, 96, 62, K.pad); _bust(L, -22, 0, 89, 'cream', 0.6); _bust(L, 20, 0, 89, 'char', 0.7, 'hand'); });
   // ---- packing, pantry, store
-  L.at(1335, 716, 0, () => { L.b(0, 0, 0, 88, 150, 58, K.walnut); L.b(0, 0, 88, 91, 156, 62, K.trav); for (const [x, c, s] of [[-50, K.wine, 22], [-18, K.cream, 18], [16, K.wine, 14], [46, K.sage, 24]]) { L.b(x, 0, 91, 91 + s * 0.6, s, s, c); L.b(x, 0, 91 + s * 0.6, 92 + s * 0.6, s * 0.3, s + 0.6, K.brass, { m: 'metal' }); } });
+  L.at(1335, 716, 0, () => { L.b(0, 0, 0, 88, 150, 58, K.walnut); L.b(0, 0, 88, 91, 156, 62, K.stone); for (const [x, c, s] of [[-50, K.wine, 22], [-18, K.cream, 18], [16, K.wine, 14], [46, K.sage, 24]]) { L.b(x, 0, 91, 91 + s * 0.6, s, s, c); L.b(x, 0, 91 + s * 0.6, 92 + s * 0.6, s * 0.3, s + 0.6, K.brass, { m: 'metal' }); } });
   stool(L, 1335, 664, K.taupe);
   kitchen(L, 1066, 540, H90, 84); L.at(895, 500, 0, () => { L.cy(0, 0, 0, 72, 5, K.char, { seg: 8 }); L.cy(0, 0, 72, 75, 34, K.oak, { seg: 20 }); }); stool(L, 850, 470, K.sage); stool(L, 935, 545, K.sage);
   rack(L, 1073, 688, H90, 110, 36, 200, 5, [K.wine, K.cream, K.taupe, K.walnut]);
   // ---- facade: travertine-clad piers, arcaded shop windows, black marble sign band, carved lintel, planting
   for (const [a, b] of [[395, 425], [656, 696], [1204, 1244], [1783, 1823]]) { L.tx('trav', (a + b) / 2, 1707, -105, HH, b - a + 6, 6); for (const z of [250]) L.at((a + b) / 2, 1711, 0, () => { L.b(0, 0, z, z + 34, 7, 4, K.brass, { m: 'metal' }); L.sp(0, 4, z + 40, 6.5, K.glowW, { m: 'glow', seg: 10 }); }); }
-  L.at(540.5, 1703, 0, () => { L.ex(arcade(231, HH, 1, 176, 335, 0), 7, 0, 0, 0, K.trav); L.ex(archFrame(176, 423, 88, 5), 3, 0, 4.5, 0, K.brass, { m: 'metal' }); });
-  L.at(1513.5, 1703, 0, () => { L.ex(arcade(539, HH, 3, 142, 345, 0), 7, 0, 0, 0, K.trav); for (const x of [-179.7, 0, 179.7]) L.ex(archFrame(142, 416, 71, 5), 3, x, 4.5, 0, K.brass, { m: 'metal' }); });
+  L.at(540.5, 1703, 0, () => { L.ex(arcade(231, HH, 1, 176, 335, 0), 7, 0, 0, 0, K.stone); L.ex(archFrame(176, 423, 88, 5), 3, 0, 4.5, 0, K.brass, { m: 'metal' }); });
+  L.at(1513.5, 1703, 0, () => { L.ex(arcade(539, HH, 3, 142, 345, 0), 7, 0, 0, 0, K.stone); for (const x of [-179.7, 0, 179.7]) L.ex(archFrame(142, 416, 71, 5), 3, x, 4.5, 0, K.brass, { m: 'metal' }); });
   L.tx('sign', 950, 1703, 392, 462, 590, 8); L.r(655, 1699, 1245, 1709, 462, 470, K.brass, 'metal'); L.r(655, 1699, 1245, 1709, 386, 392, K.brass, 'metal');
   L.tx('trav', 950, 1703, 470, HH, 590, 8);
   L.tx('carved', 948, 1584, 286, 400, 228, 5); L.r(828, 1580, 1068, 1588, 400, 406, K.brass, 'metal'); L.r(828, 1580, 1068, 1588, 280, 286, K.brass, 'metal');
   L.tx('trav', 198, 1806.5, -105, HH, 396, 3);
   L.at(198, 1808.5, 0, () => { L.ex(archFrame(170, 330, 85, 6), 2, 0, 0, 40, K.brass, { m: 'metal' }); for (let i = -3; i <= 3; i++) L.b(i * 22, 0, 46, 300 - Math.abs(i) * 14, 1.6, 1.6, K.brass, { m: 'metal' }); for (let z = 80; z < 280; z += 44) L.b(0, 0, z, z + 1.6, 156, 1.6, K.brass, { m: 'metal' }); });
-  L.Z = -105; trough(L, 432, 1712, 650, 1746, 0, 70); trough(L, 1250, 1712, 1778, 1746, 0, 70); trough(L, 40, 1812, 356, 1846, 0, 70); L.Z = -75; plant(L, 700, 1735, 190, K.trav); plant(L, 1200, 1735, 190, K.trav); L.Z = 0;
+  L.Z = -105; trough(L, 432, 1712, 650, 1746, 0, 70); trough(L, 1250, 1712, 1778, 1746, 0, 70); trough(L, 40, 1812, 356, 1846, 0, 70); L.Z = -75; plant(L, 700, 1735, 190, K.stone); plant(L, 1200, 1735, 190, K.stone); L.Z = 0;
 }
 function _lampHere(L, x, y, z, p) { L.light(x, y, z + (L.Z || 0), p); }
 
@@ -615,13 +675,13 @@ function furnishM(L) {
   // women's
   lockers(L, 860, 549, 0, 400, 45, 185); for (const x of [1000, 1092, 1184]) cubicle(L, x, 706, PI);
   L.at(800, 655, 0, () => { L.b(0, 0, 0, 40, 200, 4, K.char); L.b(0, 0, 40, 46, 210, 40, K.oak); });
-  L.at(770, 737, PI, () => { L.b(0, 0, 0, 78, 260, 34, K.walnut); L.b(0, 0, 78, 81, 264, 38, K.trav); for (const x of [-85, 0, 85]) { L.ex(archFrame(58, 100, 29, 3), 2, x, -15, 96, K.brass, { m: 'metal' }); L.ex(archShape(54, 98, 27), 1, x, -15.6, 97, K.silver, { m: 'metal' }); L.b(x, -12, 200, 202, 40, 3, K.glowW, { m: 'glow' }); _stool(L, x, 44, K.rose); } });
-  plant(L, 1330, 715, 130, K.trav);
+  L.at(770, 737, PI, () => { L.b(0, 0, 0, 78, 260, 34, K.walnut); L.b(0, 0, 78, 81, 264, 38, K.stone); for (const x of [-85, 0, 85]) { L.ex(archFrame(58, 100, 29, 3), 2, x, -15, 96, K.brass, { m: 'metal' }); L.ex(archShape(54, 98, 27), 1, x, -15.6, 97, K.silver, { m: 'metal' }); L.b(x, -12, 200, 202, 40, 3, K.glowW, { m: 'glow' }); _stool(L, x, 44, K.rose); } });
+  plant(L, 1330, 715, 130, K.stone);
   // packing / store: shelving and a wrapping table
   L.flt('oak', [[23, 639], [550, 639], [550, 755], [352, 755], [352, 778], [373, 778], [373, 1199], [23, 1199]]);
   rack(L, 46, 1010, -H90, 320, 40, 200, 5, [K.wine, K.cream, K.taupe, K.walnut]); rack(L, 215, 1176, PI, 250, 40, 200, 5, [K.wine, K.cream, K.sage, K.walnut]);
-  L.at(240, 980, H90, () => { L.b(0, 0, 0, 86, 200, 80, K.walnut); L.b(0, 0, 86, 90, 206, 86, K.trav); for (const [x, c, s] of [[-70, K.wine, 22], [-30, K.cream, 18], [10, K.wine, 16], [55, K.sage, 26]]) L.b(x, 6, 90, 90 + s * 0.6, s, s, c); L.cy(80, -20, 90, 120, 6, K.terra, { seg: 10 }); });
-  L.light(900, 600, 220, 0.9, 10); L.light(200, 980, 220, 0.6, 7); sconce(L, 700, 527, 0, 200); sconce(L, 1000, 527, 0, 200); sconce(L, 760, 512.5, PI, 200); runner(L, 700, 590, 900, 720); plant(L, 600, 610, 120, K.trav);
+  L.at(240, 980, H90, () => { L.b(0, 0, 0, 86, 200, 80, K.walnut); L.b(0, 0, 86, 90, 206, 86, K.stone); for (const [x, c, s] of [[-70, K.wine, 22], [-30, K.cream, 18], [10, K.wine, 16], [55, K.sage, 26]]) L.b(x, 6, 90, 90 + s * 0.6, s, s, c); L.cy(80, -20, 90, 120, 6, K.terra, { seg: 10 }); });
+  L.light(900, 600, 220, 0.9, 10); L.light(200, 980, 220, 0.6, 7); sconce(L, 700, 527, 0, 200); sconce(L, 1000, 527, 0, 200); sconce(L, 760, 512.5, PI, 200); runner(L, 700, 590, 900, 720); plant(L, 600, 610, 120, K.stone);
 }
 
 function furnishF(L) {
@@ -639,14 +699,14 @@ function furnishF(L) {
   // ---- conference
   confTable(L, 190, 1525, H90, 230, 100, [0, 1]);
   L.at(200, 1680, PI, () => { L.b(0, 2, 110, 200, 160, 4, K.char); L.b(0, 4.4, 114, 196, 152, 0.6, K.screen); L.b(0, 12, 0, 60, 180, 24, K.walnut); });
-  pendants(L, 190, 1525, 360, [215, 230, 205]); runner(L, 70, 1380, 310, 1660); L.at(190, 1525, 0, () => { _vase(L, 0, 30, 76, 0.7, K.cream); _books(L, 0, -40, 76, 2); }); credenza(L, 45, 1400, -H90, 120, 36, 80); plant(L, 345, 1650, 150, K.trav);
+  pendants(L, 190, 1525, 360, [215, 230, 205]); runner(L, 70, 1380, 310, 1660); L.at(190, 1525, 0, () => { _vase(L, 0, 30, 76, 0.7, K.cream); _books(L, 0, -40, 76, 2); }); credenza(L, 45, 1400, -H90, 120, 36, 80); plant(L, 345, 1650, 150, K.stone);
   // ---- open office
   L.flt('oak', [[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [396, 1682]]);
   for (const x of [760, 1120, 1480]) { cluster(L, x, 965, 0); cluster(L, x, 1305, 0); }
   runner(L, 850, 1500, 1160, 1665); L.at(1005, 1622, 0, () => { _books(L, -8, 4, 38, 3); _bowl(L, 14, -8, 38); }); for (const x of [680, 1010, 1230, 1450]) sconce(L, x, 779.5, 0, 215);
   sofa(L, 1005, 1528, 0, 200, K.sage); armchair(L, 880, 1620, -H90 + 0.5, K.boucle); armchair(L, 1130, 1620, H90 - 0.5, K.boucle);
   L.at(1005, 1622, 0, () => { L.cy(0, 0, 0, 34, 24, K.trav, { seg: 20 }); L.cy(0, 0, 34, 38, 36, K.walnut, { seg: 24 }); });
-  credenza(L, 1778, 1180, H90, 320, 40, 90, K.walnut); plant(L, 1765, 1450, 170); plant(L, 440, 1650, 170); plant(L, 1560, 1640, 160, K.trav); plant(L, 610, 810, 150, K.trav);
+  credenza(L, 1778, 1180, H90, 320, 40, 90, K.walnut); plant(L, 1765, 1450, 170); plant(L, 440, 1650, 170); plant(L, 1560, 1640, 160, K.stone); plant(L, 610, 810, 150, K.stone);
   ['art1', 'art2', 'art4'].forEach((n, i) => art(L, 900 + i * 220, 779.5, 0, n, 56, 70, 140));
   // ---- pantry, rest and sick room
   kitchen(L, 984, 545, H90, 110); L.at(885, 500, 0, () => { L.cy(0, 0, 0, 72, 5, K.char, { seg: 8 }); L.cy(0, 0, 72, 75, 36, K.oak, { seg: 20 }); }); stool(L, 845, 455, K.sage); stool(L, 905, 565, K.sage);
@@ -654,54 +714,65 @@ function furnishF(L) {
   // ---- terrace: planting along the parapet, places to sit
   trough(L, 60, 1858, 780, 1890, 0, 45); trough(L, 1020, 1858, 1780, 1890, 0, 45);
   for (const x of [520, 1320]) { armchair(L, x - 60, 1790, -H90 + 0.3, K.cream); armchair(L, x + 60, 1790, H90 - 0.3, K.cream); L.at(x, 1800, 0, () => { L.cy(0, 0, 0, 40, 5, K.char, { seg: 8 }); L.cy(0, 0, 40, 43, 28, K.trav, { seg: 20 }); }); }
-  plant(L, 880, 1760, 180, K.trav); plant(L, 960, 1760, 150, K.trav);
+  plant(L, 880, 1760, 180, K.stone); plant(L, 960, 1760, 150, K.stone);
   L.tx('trav', 906, 1906.5, -15, 100, 1790, 3);
   L.light(760, 1140, 300, 1, 12); L.light(1400, 1140, 300, 1, 12); L.light(200, 1180, 280, 0.8, 7); L.maxLamps = 3;
 }
 
 function furnishS(L) {
+  L.maxLamps = 4;
   L.flt('terrazzo', [[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [23, 1682], [23, 1211], [396, 1211]]);
-  // ---- Filing (rear wall, left) and Setting (rear wall, right), split by a glazed screen
-  for (const x of [640, 770, 900, 1030]) { bench(L, x, 812, 0, 'file'); bench(L, x, 1040, PI, 'file'); }
-  for (const x of [1250, 1380, 1505]) bench(L, x, 812, 0, 'set'); for (const x of [1250, 1380, 1510, 1640]) bench(L, x, 1040, PI, 'set');
-  gscreen(L, 1140, 782, 1140, 1072);
-  // ---- managers' hub in the middle, glazed on all sides so every discipline is in view
-  gscreen(L, 900, 1150, 1280, 1150); gscreen(L, 900, 1150, 900, 1390); gscreen(L, 1280, 1150, 1280, 1390); gscreen(L, 900, 1390, 1030, 1390); gscreen(L, 1150, 1390, 1280, 1390);
-  L.flt('oak', [902, 1152, 1278, 1388], 2.4);
-  desk(L, 990, 1215, 0, 140, 70, K.walnut, true); desk(L, 1190, 1215, 0, 140, 70, K.walnut, true); ochair(L, 990, 1282, PI, K.taupe); ochair(L, 1190, 1282, PI, K.taupe);
-  L.at(1090, 1335, 0, () => { L.cy(0, 0, 0, 72, 5, K.char, { seg: 8 }); L.cy(0, 0, 72, 75, 30, K.walnut, { seg: 20 }); _bust(L, 0, 0, 75, 'cream', 0.5); });
-  // ---- Polishing: closed glazed room (dust and noise), motors along the south wall, extraction above
-  gscreen(L, 1500, 1150, 1800, 1150, 240); gscreen(L, 1500, 1150, 1500, 1250, 240); gscreen(L, 1500, 1360, 1500, 1480, 240); gscreen(L, 1500, 1480, 1800, 1480, 240);
-  for (const y of [1215, 1345]) L.at(1764, y, H90, () => { L.b(0, 0, 0, 88, 120, 60, K.walnut); L.b(0, 0, 88, 92, 124, 64, K.oak); L.b(0, -6, 92, 112, 26, 20, K.safe); for (const s of [-1, 1]) L.cy(s * 22, -6, 96, 108, 9, K.cream, { seg: 12, rot: 0 }); L.b(0, -22, 92, 140, 110, 14, K.grey); L.cy(0, -22, 140, 250, 9, K.grey, { seg: 10 }); _stool(L, 0, 58, K.taupe); });
-  L.r(1740, 1161, 1790, 1480, 250, 266, K.grey); L.at(1560, 1440, 0, () => { L.b(0, 0, 0, 86, 90, 56, K.grey); L.b(-20, 0, 86, 106, 36, 30, K.steel); L.cy(24, 0, 86, 112, 10, K.steel, { seg: 10 }); });
-  // ---- CAD studio by the front glazing, desks set back from the window
-  gscreen(L, 664, 1440, 880, 1440); gscreen(L, 1010, 1440, 1238, 1440); gscreen(L, 664, 1440, 664, 1682); gscreen(L, 1238, 1440, 1238, 1682);
-  L.flt('oak', [666, 1442, 1236, 1682], 2.4);
-  for (const x of [760, 950, 1140]) { desk(L, x, 1585, PI, 150, 70, K.oak); L.at(x, 1585, PI, () => _monitor(L, -30, -14, 76, 0.3)); ochair(L, x, 1520, 0, K.sageD); }
-  L.at(710, 1482, -H90, () => { L.b(0, 0, 0, 80, 70, 50, K.char); for (const s of [-1, 1]) { L.b(s * 17, 0, 80, 100, 28, 30, K.char); L.b(s * 17, 0, 100, 130, 26, 28, C('#e39b3c'), { m: 'clear' }); } });
-  // ---- Casting preparation (wax room) in the north leg: injectors, wax trees, investing
-  gscreen(L, 396, 1340, 396, 1682);
-  for (const y of [1290, 1420]) L.at(58, y, -H90, () => { L.b(0, 0, 0, 86, 110, 60, K.walnut); L.b(0, 0, 86, 90, 114, 64, K.oak); L.cy(-24, -6, 90, 128, 15, K.safe, { seg: 14 }); L.cy(-24, -6, 128, 132, 16, K.steel, { seg: 14 }); L.b(-24, 13, 100, 106, 8, 12, K.brass, { m: 'metal' }); for (let i = 0; i < 3; i++) L.b(18 + i * 13, 0, 90, 96, 10, 16, K.terra); _stool(L, 0, 60, K.taupe); });
-  L.at(215, 1450, 0, () => { L.b(0, 0, 0, 86, 150, 80, K.char); L.b(0, 0, 86, 90, 156, 86, K.oak); for (const [x, y] of [[-50, -15], [-15, 12], [22, -12], [55, 14]]) { L.cy(x, y, 90, 93, 7, K.char, { seg: 8 }); L.cy(x, y, 93, 128, 1.6, K.emerald, { seg: 6 }); for (let k = 0; k < 8; k++) L.sp(x + Math.cos(k * 2.4) * 6, y + Math.sin(k * 2.4) * 6, 100 + k * 3.4, 2.4, K.emerald, { seg: 5 }); } });
-  L.at(200, 1652, PI, () => { L.b(0, 0, 0, 88, 240, 56, K.grey); L.b(0, 0, 88, 91, 244, 60, K.steel); L.cy(-70, 0, 91, 135, 18, K.white, { m: 'clear', seg: 14 }); L.cy(-70, 0, 91, 96, 20, K.char, { seg: 14 }); for (let i = 0; i < 4; i++) L.cy(10 + i * 24, 0, 91, 111, 8, K.steel, { seg: 10 }); });
-  // ---- Casting room: furnace + kiln on the inner wall, and the mould store keeping every old master
+  // ---- circulation: spine along the north side, cross corridor, east corridor to the escape door; everything else is a room
+  L.flt('oak', [398, 780, 520, 1680], 2.2); L.flt('oak', [520, 1203, 1798, 1298], 2.2); L.flt('oak', [1683, 1298, 1798, 1680], 2.2);
+  const S = (x0, y0, x1, y1, h) => gscreen(L, x0, y0, x1, y1, h);
+  S(522, 790, 522, 1200); S(522, 1200, 760, 1200); S(860, 1200, 1060, 1200); S(1060, 782, 1060, 1200); S(1060, 1200, 1380, 1200); S(1480, 1200, 1798, 1200);
+  S(522, 1300, 522, 1682); S(522, 1300, 660, 1300); S(760, 1300, 900, 1300); S(900, 1300, 900, 1682); S(900, 1300, 1030, 1300); S(1130, 1300, 1260, 1300);
+  S(1260, 1300, 1260, 1682, 240); S(1260, 1300, 1420, 1300, 240); S(1520, 1300, 1680, 1300, 240); S(1680, 1300, 1680, 1682, 240);
+  // ---- FILING: nine goldsmith benches, rolling mill, laser welder, press
+  for (const x of [590, 715, 840]) { bench(L, x, 812, 0, 'file'); bench(L, x, 1000, PI, 'file'); bench(L, x, 1062, 0, 'file'); }
+  rollingMill(L, 990, 822, 0); laserWelder(L, 1012, 965, H90); hydPress(L, 990, 1120, PI);
+  // ---- SETTING: fourteen microscope benches, stone sorting on a light table, stone cabinet
+  for (const x of [1130, 1255, 1380, 1505]) bench(L, x, 812, 0, 'set'); for (const x of [1130, 1255, 1380, 1505, 1630]) { bench(L, x, 1000, PI, 'set'); bench(L, x, 1062, 0, 'set'); }
+  stoneTable(L, 1768, 990, H90); drawers(L, 1778, 1130, H90, 110, 36, 150);
+  // ---- CAD / CAM: six double-screen stations, resin printers and a wax mill
+  L.flt('oak', [524, 1302, 898, 1680], 2.4);
+  for (const x of [590, 712, 834]) { cadDesk(L, x, 1385, 0); cadDesk(L, x, 1545, 0); }
+  printerBank(L, 606, 1655, PI, 3); cncMill(L, 570, 1345, 0);
+  // ---- MANAGERS: glazed hub in the middle of the plan, looking onto every room; QC scales and the day safe sit here
+  L.flt('oak', [902, 1302, 1258, 1680], 2.4); runner(L, 940, 1400, 1220, 1600);
+  desk(L, 985, 1470, 0, 140, 70, K.walnut, true); desk(L, 1175, 1470, 0, 140, 70, K.walnut, true); ochair(L, 985, 1538, PI, K.taupe); ochair(L, 1175, 1538, PI, K.taupe);
+  L.at(1080, 1622, 0, () => { L.cy(0, 0, 0, 72, 6, K.char, { seg: 8 }); L.cy(0, 0, 72, 75, 38, K.walnut, { seg: 22 }); _books(L, 6, 4, 75, 2); for (let i = 0; i < 3; i++) _barrel(L, Math.cos(i * 2.09 + 0.5) * 66, Math.sin(i * 2.09 + 0.5) * 66, i * 2.09 + 0.5 + H90, K.taupe); });
+  L.at(930, 1375, -H90, () => { stand(L, 110, 46, 84, K.walnut); L.b(-24, 0, 87, 96, 26, 24, K.char); L.b(-24, 0, 96, 97, 20, 18, K.steel); L.b(26, 0, 87, 107, 30, 26, K.white, { m: 'clear' }); _bust(L, 26, 0, 87, 'cream', 0.4); });
+  L.at(1232, 1640, H90, () => { L.b(0, 0, 0, 130, 60, 46, K.safe); L.tor(0, 24, 80, 9, 1.4, K.steel, { tilt: H90, seg: 14 }); }); plant(L, 930, 1650, 130);
+  // ---- POLISHING: closed room; three twin-wheel motors under extraction, tumbler, ultrasonic + steam, plating bench
+  for (const x of [1335, 1465, 1595]) polisher(L, x, 1648, PI); L.r(1275, 1662, 1668, 1676, 250, 264, K.grey);
+  tumbler(L, 1308, 1340, 0); ultrasonic(L, 1600, 1336, 0); platingBench(L, 1646, 1500, H90); dustCollector(L, 1296, 1480);
+  // ---- CASTING PREP (wax room): injectors, vulcaniser, mould cutting, wax trees, investing, flask rack
+  S(396, 1340, 396, 1682);
+  waxInjector(L, 58, 1275, -H90); waxInjector(L, 58, 1395, -H90); vulcanizer(L, 55, 1510, -H90);
+  L.at(58, 1622, -H90, () => { stand(L, 100, 56, 86, K.walnut); for (let i = 0; i < 4; i++) L.b(-30 + i * 20, 0, 89, 96, 14, 20, i % 2 ? K.terra : K.rose); L.b(0, -16, 89, 91, 80, 6, K.steel); });
+  L.at(215, 1420, 0, () => { stand(L, 150, 80, 86, K.char); for (const [x, y] of [[-50, -15], [-15, 12], [22, -12], [55, 14]]) { L.cy(x, y, 89, 92, 7, K.char, { seg: 8 }); L.cy(x, y, 92, 127, 1.6, K.wax, { seg: 6 }); for (let k = 0; k < 8; k++) L.sp(x + Math.cos(k * 2.4) * 6, y + Math.sin(k * 2.4) * 6, 99 + k * 3.4, 2.4, K.wax, { seg: 5 }); } });
+  L.at(215, 1652, PI, () => { stand(L, 240, 56, 88); L.cy(-70, 0, 91, 135, 18, K.white, { m: 'clear', seg: 14 }); L.cy(-70, 0, 91, 96, 20, K.char, { seg: 14 }); for (let i = 0; i < 4; i++) L.cy(10 + i * 24, 0, 91, 111, 8, K.steel, { seg: 10 }); L.b(-20, 0, 91, 120, 24, 24, K.safe); });
+  rack(L, 374, 1520, H90, 200, 36, 190, 5, [K.steel, K.grey, K.safe]);
+  L.at(160, 1243, 0, () => { L.b(0, 0, 0, 110, 90, 56, K.steel); L.b(0, 28.4, 30, 96, 70, 0.8, K.grey); L.cy(30, 0, 110, 150, 6, K.grey, { seg: 8 }); });
+  // ---- CASTING: two burnout kilns, vacuum casting machine, quench, devesting booth, and the mould store for every old master
   L.flt('terrazzo', [23, 778, 383, 1198]);
-  L.at(120, 1168, PI, () => { L.b(0, 0, 0, 70, 90, 56, K.char); L.b(0, 0, 70, 150, 86, 54, K.safe); L.b(0, 27.4, 86, 132, 50, 0.8, C('#ff7a2e'), { m: 'glow' }); L.b(0, 28, 82, 136, 58, 0.6, K.char); });
-  L.at(275, 1150, 0, () => { L.cy(0, 0, 0, 96, 40, K.safe, { seg: 18 }); L.cy(0, 0, 96, 100, 42, K.steel, { seg: 18 }); L.cy(0, 0, 100, 102, 17, C('#ff9a3c'), { m: 'glow', seg: 14 }); L.b(34, -30, 0, 130, 14, 14, K.char); });
-  rack(L, 255, 800, 0, 230, 40, 210, 6, [K.terra, K.rose, K.taupe, K.cream]); L.at(45, 900, -H90, () => drawersLow(L));
-  L.at(200, 985, 0, () => { L.b(0, 0, 0, 86, 120, 60, K.grey); L.b(0, 0, 86, 89, 124, 64, K.steel); for (let i = 0; i < 4; i++) L.cy(-40 + i * 26, 0, 89, 109, 8, K.steel, { seg: 10 }); });
+  kiln(L, 78, 1166, PI); kiln(L, 172, 1166, PI); castingMachine(L, 282, 1150);
+  L.at(354, 1080, H90, () => { stand(L, 70, 50, 84); L.b(0, 0, 80, 88, 50, 36, K.screen); L.cy(-20, -14, 87, 112, 1.4, K.steel, { seg: 6 }); });
+  L.at(62, 1050, -H90, () => { L.b(0, 0, 0, 84, 80, 60, K.grey); L.b(0, 0, 84, 150, 80, 60, K.white, { m: 'clear' }); L.b(0, 0, 150, 156, 82, 62, K.grey); L.cy(0, 0, 84, 96, 12, K.steel, { seg: 10 }); });
+  rack(L, 232, 800, 0, 200, 40, 215, 6, [K.terra, K.rose, K.taupe, K.ivory]); rack(L, 363, 862, H90, 116, 36, 215, 6, [K.terra, K.rose, K.taupe, K.ivory]); L.at(45, 900, -H90, () => drawersLow(L));
+  L.at(200, 985, 0, () => { stand(L, 110, 56, 86); for (let i = 0; i < 4; i++) L.cy(-36 + i * 24, 0, 89, 109, 8, K.steel, { seg: 10 }); });
   // ---- staff lockers
   lockers(L, 1140, 732, PI, 440); L.at(1030, 620, Math.atan2(U[1], U[0]), () => { L.b(0, 0, 0, 40, 190, 4, K.char); L.b(0, 0, 40, 46, 200, 40, K.oak); });
   // ---- terrace planting
-  trough(L, 420, 1858, 1790, 1890, 0, 45); plant(L, 100, 1780, 180, K.trav); plant(L, 320, 1780, 160, K.trav);
+  trough(L, 420, 1858, 1790, 1890, 0, 45); plant(L, 100, 1780, 180, K.stone); plant(L, 320, 1780, 160, K.stone);
   L.tx('trav', 1110, 1906.5, -15, 100, 1426, 3); L.tx('trav', 351.5, 1706.5, 0, 360, 657, 3); L.tx('trav', 1511, 1706.5, 0, 360, 578, 3);
-  for (const x of [140, 351, 562, 1320, 1511, 1702]) L.at(x, 1708.5, 0, () => { L.ex(archFrame(140, 270, 70, 5), 2, 0, 0, 40, K.brass, { m: 'metal' }); L.ex(archShape(130, 264, 65), 1, 0, -0.4, 43, K.sage); });
-  L.light(840, 1000, 300, 1, 12); L.light(1440, 1000, 300, 1, 12); L.light(950, 1450, 300, 0.9, 11); L.maxLamps = 3;
-  L.at(1090, 1335, 0, () => _books(L, 12, 8, 75, 2)); plant(L, 925, 1175, 130, K.trav); plant(L, 690, 1470, 120, K.trav); plant(L, 430, 810, 140, K.trav);
+  for (const x of [140, 351, 562, 1320, 1511, 1702]) L.at(x, 1708.5, 0, () => { L.ex(archFrame(140, 270, 70, 5), 2, 0, 0, 40, K.brass, { m: 'metal' }); L.ex(archShape(130, 264, 65), 1, 0, -0.4, 43, K.suede); });
+  L.light(790, 1000, 300, 1, 12); L.light(1430, 1000, 300, 1, 12); L.light(900, 1480, 300, 1, 12); L.light(1470, 1480, 300, 0.9, 10);
 }
 function drawersLow(L) { L.b(0, 0, 0, 92, 190, 40, K.safe); for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) { L.b(-76 + i * 38, 20.4, 5 + k * 22, 24 + k * 22, 34, 0.8, K.steel); L.b(-76 + i * 38, 21.2, 13 + k * 22, 15 + k * 22, 10, 1, K.brass, { m: 'metal' }); } }
 
-function furnishR(L) { trough(L, 620, 1858, 1780, 1890, 0, 45); for (const x of [900, 1300]) plant(L, x, 1500, 170, K.trav); }
+function furnishR(L) { trough(L, 620, 1858, 1780, 1890, 0, 45); for (const x of [900, 1300]) plant(L, x, 1500, 170, K.stone); }
 
 // opening shorthands
 const door = (a, b, o = {}) => ({ a, b, k: 'door', head: 210, ...o });
@@ -869,8 +940,8 @@ const G = new Level('G', 'GROUND FLOOR  ±0.00', 0, 'Walls 2.55 m at the rear, 5
   G.label(450, 705, 'Back corridor', null, 110); G.label(-60, 695, 'Back entrance', 'stair + ramp', 60);
   G.label(950, 1740, 'Main entrance', 'steps 5.08 m wide', 30); G.label(1956, 1585, 'Escape stair', area(190), 60);
   G.label(155, 380, 'Main stair', null, 240);
-  G.label(948, 1262, 'Reception · billing', 'logo wall behind', 150); G.label(1040, 850, 'Staff side', 'wall showcases · sales counters', 265); G.label(1660, 1290, 'Client lounge', '“making of a jewel” gallery', 120);
-  G.label(624, 1285, 'Consultation tables', null, 135); G.label(1300, 1255, 'Island display', null, 190); G.label(1440, 1600, 'Window mannequins', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
+  G.label(948, 1232, 'Concierge · billing', null, 150); G.label(940, 850, 'Atelier bar', 'craftsmen at work · logo above', 290); G.label(1640, 1010, 'Private salon', 'behind the slatted screen', 250);
+  G.label(1690, 1400, 'Client lounge', '“making of a jewel” gallery', 120); G.label(615, 1285, 'Consultation tables', null, 135); G.label(1235, 1275, 'Island display', null, 190); G.label(1440, 1605, 'Window cases', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
   furnishG(G);
   G.finish();
 }
@@ -979,9 +1050,9 @@ const S2 = new Level('S', 'SECOND FLOOR  +8.70 m', 870, 'Manufacturing · walls 
   escape(S2, h, 11);
   S2.label(1150, 640, 'Lockers', area(212), 130); S2.label(900, 1800, 'Open terrace', area(376), 110);
   S2.label(1956, 1585, 'Escape stair', null, 60); S2.label(155, 380, 'Main stair', null, 300);
-  S2.label(835, 925, 'Filing', '8 benches', 190); S2.label(1440, 925, 'Setting', '7 benches', 190); S2.label(1090, 1270, 'Manufacturing managers', 'glazed central hub', 250);
-  S2.label(1650, 1310, 'Polishing', 'enclosed', 290); S2.label(950, 1560, 'CAD studio', null, 190); S2.label(210, 1450, 'Casting prep', 'wax injection · trees · investing', 190);
-  S2.label(255, 830, 'Mould store', 'old masters kept', 250, 0.8); S2.label(560, 1120, 'Manufacturing floor', area(1708), 30, 0.9); S2.label(203, 1060, 'Casting', area(159), 200);
+  S2.label(790, 990, 'Filing', '9 benches · mill · laser · press', 240); S2.label(1420, 990, 'Setting', '14 microscope benches · stone table', 240); S2.label(1080, 1480, 'Managers', 'glazed hub · QC · day safe', 260);
+  S2.label(1470, 1480, 'Polishing', 'motors · tumbler · ultrasonic · plating', 290); S2.label(710, 1480, 'CAD / CAM', '6 stations · printers · mill', 240); S2.label(210, 1450, 'Casting prep', 'wax injection · trees · investing', 240);
+  S2.label(255, 830, 'Mould store', 'old masters kept', 270, 0.8); S2.label(203, 1080, 'Casting', area(159), 240);
   furnishS(S2);
   S2.finish();
 }
@@ -1104,12 +1175,12 @@ addEventListener('resize', () => { dirty = 3; camera.aspect = innerWidth / inner
 // ---- views: from above first, then eye-level views inside the rooms ----
 const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.target.x / 100, (h + L.target.y) / 100, y / 100 + root.position.z + L.target.z / 100);
 const VIEWS = [
-  ['Entrance', G, [948, 1400, 160], [948, 1232, 120]], ['Showroom', G, [470, 1570, 175], [1300, 1040, 95]],
-  ['Sales counters', G, [1560, 1130, 165], [800, 880, 95]], ['Client lounge', G, [1380, 1450, 150], [1770, 1270, 110]],
-  ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]], ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]],
-  ['Office', F1, [355, 1020, 160], [90, 880, 85]], ['Conference', F1, [345, 1352, 165], [150, 1600, 85]],
-  ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [470, 1150, 175], [1300, 950, 85]],
-  ['CAD studio', S2, [690, 1460, 165], [1150, 1640, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
+  ['Entrance', G, [948, 1470, 160], [948, 1150, 125]], ['Showroom', G, [455, 1590, 175], [1250, 1050, 95]],
+  ['Atelier bar', G, [1090, 1180, 160], [860, 840, 110]], ['Private salon', G, [1730, 1215, 160], [1560, 930, 95]],
+  ['Client lounge', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
+  ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
+  ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
+  ['Filing', S2, [540, 1185, 175], [900, 850, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
 ];
 let goal = null, tourT = 0;
 const setOn = el => document.querySelectorAll('#views button, #above, #tour').forEach(b => b.classList.toggle('on', b === el));
