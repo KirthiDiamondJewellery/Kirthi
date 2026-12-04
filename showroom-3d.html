@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirthi Jewellery Showroom – 3D dollhouse</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9edf1; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2530; }
+  canvas { display: block; }
+  #ui { position: fixed; top: 12px; left: 12px; width: 250px; background: rgba(255,255,255,.93); border-radius: 12px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.14); font-size: 13px; line-height: 1.4; }
+  #ui h1 { font-size: 15px; margin: 0 0 2px; }
+  #ui p { margin: 0 0 10px; color: #56606c; }
+  #ui h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6a7480; margin: 12px 0 6px; }
+  .row { display: flex; gap: 6px; }
+  button { flex: 1; padding: 7px 4px; border: 1px solid #c5ccd4; background: #fff; border-radius: 8px; font: inherit; cursor: pointer; }
+  button.on { background: #1d2530; color: #fff; border-color: #1d2530; }
+  label { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
+  label small { margin-left: auto; color: #6a7480; }
+  input[type=range] { width: 100%; }
+  #hint { position: fixed; bottom: 12px; left: 12px; background: rgba(29,37,48,.82); color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 12px; }
+  #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; font-size: 15px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <h1>Kirthi Jewellery Showroom</h1>
+  <p>Dollhouse model, roof removed. North is to the left, the entrance front faces West (towards you).</p>
+  <h2>Layout</h2>
+  <div class="row">
+    <button data-mode="side" class="on">Side by side</button>
+    <button data-mode="stack">Stacked</button>
+  </div>
+  <div id="gapBox" style="display:none">
+    <h2>Gap between floors <span id="gapVal"></span></h2>
+    <input id="gap" type="range" min="0" max="900" step="10" value="500">
+  </div>
+  <h2>Floors (wall height)</h2>
+  <div id="floors"></div>
+  <h2>Display</h2>
+  <label><input type="checkbox" id="labels" checked> Room names and areas</label>
+</div>
+<div id="hint">Drag: rotate · Wheel: zoom · Right-drag: move</div>
+<div id="err"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ------------------------------------------------------------------
+   All plan coordinates are centimetres, taken from the drawings.
+   x runs North -> South (left to right on the sheets)
+   y runs East (rear) -> West (front / entrance)
+   Origin = outer rear corner of the main staircase.
+   ------------------------------------------------------------------ */
+
+// ---------- colours ----------
+const C = s => new THREE.Color(s);
+const WALL = C('#f4f0e7'), CAP = C('#39404a'), COL = C('#6b727c'), SLAB = C('#cdc6b8'), SLABEDGE = C('#a59e90');
+const STAIR = C('#b8a487'), WOOD = C('#9b6b3e'), STEEL = C('#8e99a5'), COUNTER = C('#d6b46d'), STONE = C('#b9ab93');
+const F = { show: '#f2e7cd', svc: '#e2e5e9', wet: '#cde6ee', tech: '#d5d6d8', pantry: '#f6e3b4', pack: '#e3d8f2',
+  safe: '#c3cfd9', lock: '#d6ead1', office: '#dde8f5', conf: '#f3dcc9', terr: '#d9ceb9', park: '#c6c9ce',
+  mfg: '#f1e2cf', cast: '#f2c9b8', sick: '#f7d6d6', store: '#eadcbe', parl: '#f3d3dc', roof: '#cfd3cf', lift: '#555c66' };
+
+// ---------- the slanted east wall ----------
+const DL = Math.hypot(1514, 887);                 // 1755 cm long, as dimensioned
+const U = [1514 / DL, 887 / DL];                  // direction along the wall
+const P = s => [309 + U[0] * s, U[1] * s];        // point on its outer face
+const Yin = x => (x - 309) * 887 / 1514 + 23 / U[0];   // y of its inner face at a given x
+
+// ---------- geometry helpers ----------
+function paint(g, side, top) {
+  const n = g.attributes.position.count, nor = g.attributes.normal, c = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const k = nor.getY(i) > 0.9 ? top : side; c[i * 3] = k.r; c[i * 3 + 1] = k.g; c[i * 3 + 2] = k.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  g.deleteAttribute('uv');
+  return g;
+}
+
+class Level {
+  constructor(key, name, base, note) {
+    this.key = key; this.name = name; this.base = base; this.note = note;
+    this.group = new THREE.Group(); this.labels = new THREE.Group(); this.group.add(this.labels);
+    this.solid = []; this.glass = [];
+  }
+  // box centred at (cx,cy), length L along plan angle `ang`, thickness T, from z0 to z1
+  box(cx, cy, z0, z1, L, T, ang = 0, side = WALL, top = CAP, bucket = this.solid) {
+    if (L <= 0.01 || z1 - z0 <= 0.01) return;
+    const g = paint(new THREE.BoxGeometry(L, z1 - z0, T).toNonIndexed(), side, top);
+    g.rotateY(-ang); g.translate(cx, (z0 + z1) / 2, cy); bucket.push(g);
+  }
+  rb(x0, y0, x1, y1, z0, z1, side = WALL, top = CAP) { this.box((x0 + x1) / 2, (y0 + y1) / 2, z0, z1, x1 - x0, y1 - y0, 0, side, top); }
+  col(x0, y0, x1, y1, h) { this.rb(x0, y0, x1, y1, 0, h, COL, CAP); }
+
+  // general wall: face line p0 -> p1, body `thick` to the left (side=1) or right (side=-1)
+  seg(p0, p1, thick, side, h, ops = []) {
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy), d = [dx / len, dy / len];
+    const n = [-d[1] * side, d[0] * side], ang = Math.atan2(dy, dx);
+    const piece = (a, b, z0, z1, T = thick, bucket = this.solid, cs = WALL, ct = CAP) => {
+      const m = (a + b) / 2;
+      this.box(p0[0] + d[0] * m + n[0] * thick / 2, p0[1] + d[1] * m + n[1] * thick / 2, z0, z1, b - a, T, ang, cs, ct, bucket);
+    };
+    let at = 0;
+    for (const o of [...ops].sort((p, q) => p.a - q.a)) {
+      piece(at, o.a, 0, h);
+      const head = Math.min(o.head, h);
+      if (o.k === 'win') {
+        piece(o.a, o.b, 0, o.sill);
+        piece(o.a, o.b, o.sill, head, Math.min(4, thick), this.glass, GLASSC, GLASSC);
+        piece(o.a, o.b, head, h);
+      } else {
+        let top = head;
+        if (o.top) { top = Math.min(o.top, h); piece(o.a, o.b, head, top, Math.min(4, thick), this.glass, GLASSC, GLASSC); }
+        piece(o.a, o.b, top, h);
+        if (o.k === 'door' && o.b - o.a <= 130) {       // door leaf, drawn standing open
+          const w = o.b - o.a, phi = ang + side * 1.25, ld = [Math.cos(phi), Math.sin(phi)];
+          const hx = p0[0] + d[0] * o.a + n[0] * thick, hy = p0[1] + d[1] * o.a + n[1] * thick;
+          this.box(hx + ld[0] * w / 2, hy + ld[1] * w / 2, 0, head - 3, w, 4, phi, WOOD, WOOD);
+        }
+      }
+      at = o.b;
+    }
+    piece(at, len, 0, h);
+  }
+  // axis-aligned wall given as a rectangle; openings in absolute coordinates along its long side
+  W(x0, y0, x1, y1, h, ops = []) {
+    if (x1 - x0 >= y1 - y0) this.seg([x0, y0], [x1, y0], y1 - y0, 1, h, ops.map(o => ({ ...o, a: o.a - x0, b: o.b - x0 })));
+    else this.seg([x0, y0], [x0, y1], x1 - x0, -1, h, ops.map(o => ({ ...o, a: o.a - y0, b: o.b - y0 })));
+  }
+  // slanted east wall between distances s0..s1 from the rear corner
+  D(s0, s1, h, ops = [], thick = 23) { this.seg(P(s0), P(s1), thick, 1, h, ops.map(o => ({ ...o, a: o.a - s0, b: o.b - s0 }))); }
+
+  slab(pts, holes = [], t = 15, top = SLAB) {
+    const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1])));
+    for (const [x0, y0, x1, y1] of holes) sh.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map(p => new THREE.Vector2(p[0], -p[1]))));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2); g.translate(0, -t, 0);
+    this.solid.push(paint(g, SLABEDGE, top));
+  }
+  // coloured floor finish for one room
+  fl(pts, color, z = 1.2) {
+    if (pts.length === 4 && typeof pts[0] === 'number') { const [a, b, c, d] = pts; pts = [[a, b], [c, b], [c, d], [a, d]]; }
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1])))).toNonIndexed();
+    g.rotateX(-Math.PI / 2); g.translate(0, z, 0);
+    const k = C(color); this.solid.push(paint(g, k, k));
+  }
+  // straight flight of n treads running in y from ys to ye, rising z0 -> z1
+  flight(x0, x1, ys, ye, z0, z1, n) {
+    const r = (z1 - z0) / (n + 1), d = (ye - ys) / n;
+    for (let i = 0; i < n; i++) {
+      const a = ys + d * i, b = a + d, top = z0 + r * (i + 1);
+      this.rb(x0, Math.min(a, b), x1, Math.max(a, b), Math.max(top - 2.2 * r, z0 - 15), top, STAIR, STAIR);
+    }
+  }
+  slope(x0, x1, y0, y1, z0, z1, t, k) {      // sloping slab (ramps)
+    const len = Math.hypot(y1 - y0, z1 - z0);
+    const g = paint(new THREE.BoxGeometry(x1 - x0, t, len).toNonIndexed(), k, k);
+    g.rotateX(-Math.atan2(z1 - z0, y1 - y0)); g.translate((x0 + x1) / 2, (z0 + z1) / 2 - t / 2, (y0 + y1) / 2);
+    this.solid.push(g);
+  }
+  label(x, y, name, sub, z = 150, scale = 1) { this.labels.add(makeLabel(name, sub, scale, x, z, y)); }
+  finish() {
+    const m = new THREE.Mesh(mergeGeometries(this.solid), SOLIDMAT); m.castShadow = m.receiveShadow = true; this.group.add(m);
+    if (this.glass.length) { const g = new THREE.Mesh(mergeGeometries(this.glass), GLASSMAT); g.renderOrder = 2; this.group.add(g); }
+    this.title = makeLabel(this.name, this.note, 2.7, 900, 120, 2230, true); this.title.userData.s = this.title.scale.clone(); this.labels.add(this.title);
+  }
+}
+
+const GLASSC = C('#7fd6ea');
+const SOLIDMAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+const GLASSMAT = new THREE.MeshStandardMaterial({ color: 0x7fd6ea, transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide });
+
+const sqm = sf => (sf * 0.092903).toFixed(1);
+const area = sf => `${sf} sq ft · ${sqm(sf)} m²`;
+
+function makeLabel(name, sub, scale, x, y, z, title = false) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const f1 = `${title ? 700 : 600} 44px system-ui, sans-serif`, f2 = '32px system-ui, sans-serif';
+  c.font = f1; let w = c.measureText(name).width;
+  if (sub) { c.font = f2; w = Math.max(w, c.measureText(sub).width); }
+  cv.width = Math.ceil(w + 44); cv.height = sub ? 118 : 72;
+  c.fillStyle = title ? 'rgba(29,37,48,.92)' : 'rgba(255,255,255,.9)';
+  c.beginPath(); c.roundRect(0, 0, cv.width, cv.height, 16); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = title ? '#fff' : '#18202a'; c.font = f1; c.fillText(name, cv.width / 2, 38);
+  if (sub) { c.fillStyle = title ? '#c9d3de' : '#4d5865'; c.font = f2; c.fillText(sub, cv.width / 2, 86); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+  const k = 0.8 * scale; s.scale.set(cv.width * k, cv.height * k, 1); s.position.set(x, y, z); s.renderOrder = 10;
+  return s;
+}
+
+// opening shorthands
+const door = (a, b, o = {}) => ({ a, b, k: 'door', head: 210, ...o });
+const gap = (a, b, head = 240, o = {}) => ({ a, b, k: 'gap', head, ...o });
+const win = (a, b, sill, head) => ({ a, b, k: 'win', sill, head });
+// the five windows in the slanted east wall (50, 100, 100, 100, 100 wide; sill 100, 123 high)
+const EW = [[254, 304], [442, 542], [712, 812], [963, 1063], [1238, 1338]].map(([a, b]) => win(a, b, 100, 223));
+
+// outline of a full floor, and wedge-shaped room outlines against the slanted wall
+const FOOT = [[0, 0], [309, 0], [1823, 887], [1823, 1705]];
+const wedge = (x0, x1, yb) => [[x0, Yin(x0)], [x1, Yin(x1)], [x1, yb], [x0, yb]];
+
+// projecting frame (two fins and sun-shade slabs) around the east window band
+function eastFrame(L, sill = 100, head = 223) {
+  const ang = Math.atan2(U[1], U[0]), no = [U[1], -U[0]];
+  for (const s of [247.5, 1344.5]) { const p = P(s); L.box(p[0] + no[0] * 40, p[1] + no[1] * 40, sill - 10, head + 23, 80, 13, ang + Math.PI / 2, WALL, WALL); }
+  const m = P(796);
+  L.box(m[0] + no[0] * 40, m[1] + no[1] * 40, head, head + 23, 1097, 80, ang, WALL, WALL);
+  L.box(m[0] + no[0] * 40, m[1] + no[1] * 40, sill - 10, sill, 1097, 80, ang, WALL, WALL);
+}
+
+// perforated stone screen (jali) standing on a rectangle
+function jali(L, x0, y0, x1, y1, h) {
+  const alongY = (y1 - y0) > (x1 - x0), a = alongY ? y0 : x0, b = alongY ? y1 : x1;
+  for (let p = a; p <= b - 6 + 0.01; p += (b - a - 6) / 8) alongY ? L.rb(x0, p, x1, p + 6, 0, h, STONE, STONE) : L.rb(p, y0, p + 6, y1, 0, h, STONE, STONE);
+  for (let z = 0; z <= h - 6 + 0.01; z += (h - 6) / Math.round(h / 25)) L.rb(x0, y0, x1, y1, z, z + 6, STONE, STONE);
+}
+
+// external escape staircase on the south side
+function escape(L, H, nInner, mode = 'full') {
+  const x0 = 1823, x1 = 2089;
+  if (mode === 'roof') {
+    L.rb(x0, 1523, x1, 1650, -15, 0, SLAB, SLAB);
+    L.W(x0, 1637, x1, 1650, 110); L.W(2076, 1523, x1, 1637, 110); L.W(x0 + 13, 1510, 2076, 1523, 110, [gap(1956, 2076, 0)]);
+    return;
+  }
+  const yStart = 1123 + nInner * 25, zMid = H * (nInner + 1) / (nInner + 18);
+  L.rb(x0, 1523, x1, 1650, -15, 0, SLAB, SLAB);                              // door landing
+  if (yStart < 1523) L.rb(x0, yStart, 1943, 1523, -15, 0, SLAB, SLAB);
+  L.flight(x0, 1943, yStart, 1123, 0, zMid, nInner);                         // flight next to the building
+  L.rb(x0, 1003, 2076, 1123, zMid - 15, zMid, SLAB, SLAB);                   // half landing
+  L.flight(1956, 2076, 1123, 1523, zMid, H, 16);                             // outer flight
+  L.W(x0, 990, x1, 1003, zMid + 110); L.W(2076, 1003, x1, 1637, zMid + 110); L.W(x0, 1637, x1, 1650, 110);
+  L.W(1943, 1123, 1956, 1523, zMid + 60);
+}
+
+// parts that repeat on several floors
+function stairCore(L, h, o = {}) {
+  L.W(23, 0, 309, 23, h, [win(135, 175, 60, h - 35)]);          // rear wall with the tall slit window
+  L.W(309, 277, 573, 300, h);                                    // tech / lift
+  L.W(550, 300, 573, 655, h);                                    // lift east wall
+  L.W(309, 634, 550, 647, h, [gap(380, 480, 210)]);              // lift door
+  L.rb(320, 311, 540, 623, 0, 2, C(F.lift), C(F.lift));
+  L.label(430, 465, 'Lift', area(39), 60);
+  if (!o.noTech) { L.W(563, 176, 573, 277, h, [door(181, 277)]); L.fl([[309, 27], [573, Yin(573)], [573, 277], [309, 277]], F.tech); L.label(420, 185, 'Tech', '2.64 × 2.54 m', 110); }
+}
+function wcBlock(L, h) {
+  L.W(573, 398, 817, 420, h); L.W(682, 420, 695, 643, h); L.W(804, 420, 817, 655, h);
+  L.W(573, 643, 804, 655, h, [door(573, 653), door(724, 804)]);
+  L.fl([573, 420, 682, 643], F.wet); L.fl([695, 420, 804, 643], F.wet);
+  L.rb(600, 425, 655, 480, 0, 42, C('#ffffff'), C('#ffffff')); L.rb(722, 425, 777, 480, 0, 42, C('#ffffff'), C('#ffffff'));
+  L.label(688, 530, 'WC × 2', '1.09 × 2.23 m each', 110);
+}
+function dumbwaiter(L) { L.rb(62, 788, 117, 830, 0, 120, STEEL, STEEL); }
+
+/* ================================================================== */
+/*  BASEMENT  -1.15 m  (floor to ground-floor slab 2.80 m)            */
+/* ================================================================== */
+const B = new Level('B', 'BASEMENT  −1.15 m', -280, 'Parking · walls 2.80 m');
+{
+  const h = 280;
+  B.slab([...FOOT, [396, 1705], [396, 1805], [0, 1805]], [], 15, C(F.park));
+  B.W(0, 0, 23, 1805, h); B.W(23, 0, 309, 23, h);
+  B.D(0, DL, h, [[442, 542], [712, 812], [963, 1063], [1238, 1338]].map(([a, b]) => win(a, b, 168, 213)));
+  B.W(1800, 887, 1823, 1705, h); B.W(396, 1682, 1800, 1705, h);
+  B.W(373, 1198, 396, 1805, h);                                   // ramp side wall
+  B.W(286, 23, 309, 543, h); B.W(309, 277, 573, 300, h); B.W(550, 300, 573, 543, h);
+  B.W(23, 520, 309, 543, h, [door(23, 143)]);                     // stair lobby door 1.20
+  B.W(309, 520, 550, 543, h, [gap(380, 480, 210)]);               // lift door
+  B.W(563, 176, 573, 277, h, [door(181, 277)]);                   // tech door 1.00
+  B.W(1222, Yin(1222) - 5, 1245, 778, h); B.W(1245, 755, 1597, 778, h, [door(1245, 1345)]);   // utility
+  for (const [x0, y0, x1, y1] of [[355, 755, 395, 778], [650, 755, 690, 778], [657, 1182, 680, 1224], [1222, 1182, 1245, 1224], [1222, 755, 1245, 778]]) B.col(x0, y0, x1, y1, h);
+  B.fl([[309, 27], [573, Yin(573)], [573, 277], [309, 277]], F.tech);
+  B.fl([[1245, Yin(1245)], [1560, Yin(1560)], [1560, 755], [1245, 755]], F.svc);
+  B.rb(320, 311, 540, 510, 0, 2, C(F.lift), C(F.lift));
+  // ramp: 3.50 wide x 8.05 long, basement up to street level
+  B.slope(23, 373, 1126, 1931, 0, 115, 12, C('#9aa0a8'));
+  // parking bays 1-5 along the front wall
+  const white = C('#ffffff');
+  B.rb(396, 1123, 1800, 1129, 0, 1.5, white, white);
+  for (const x of [665, 945, 1228, 1510]) B.rb(x - 3, 1126, x + 3, 1682, 0, 1.5, white, white);
+  [530, 805, 1086, 1369, 1655].forEach((x, i) => B.label(x, 1450, String(i + 1), null, 40, 1.2));
+  B.label(1010, 560, '6', null, 40, 1.2);
+  // main stair
+  B.flight(23, 153, 418, 148, 0, 140, 9); B.rb(23, 23, 286, 148, 125, 140, STAIR, STAIR); B.flight(156, 286, 148, 418, 140, 280, 9);
+  B.label(1000, 980, 'Basement parking', area(2464), 160, 1.3);
+  B.label(198, 1520, 'Ramp', '3.50 × 8.05 m', 160); B.label(430, 410, 'Lift', area(39), 60);
+  B.label(420, 185, 'Tech', '2.64 × 2.54 m', 110); B.label(1400, 700, 'Utility', '3.86 × 1.98 m', 110);
+  B.label(155, 300, 'Stair', 'up to ground floor', 230);
+  B.finish();
+}
+
+/* ================================================================== */
+/*  GROUND FLOOR  (rear block 2.55 m to mezzanine, showroom 5.10 m)   */
+/* ================================================================== */
+const G = new Level('G', 'GROUND FLOOR  ±0.00', 0, 'Walls 2.55 m at the rear, 5.10 m in the showroom');
+{
+  const h = 255, HH = 510;
+  G.slab([...FOOT, [1204, 1705], [1068, 1578], [828, 1578], [696, 1705], [396, 1705], [396, 1805], [0, 1805]], [[156, 148, 286, 418]]);
+  // --- outer walls
+  G.W(0, 0, 23, 1222, h, [door(635, 755)]);                       // north wall, back entrance 1.20
+  G.W(0, 1222, 23, 1805, HH);
+  G.D(0, 1500, h, EW); G.D(1500, DL, HH);
+  G.W(1800, 887, 1823, 1705, HH, [door(1517, 1637)]);             // south wall, escape door 1.20
+  // --- west front: columns and shop-front glass 2.31 and 5.39 wide
+  for (const x of [[395, 425], [656, 696], [1204, 1244], [1783, 1823]]) G.col(x[0], 1663, x[1], 1705, HH);
+  G.W(425, 1684, 656, 1700, HH, [win(425, 656, 0, 470)]);
+  G.W(1244, 1684, 1783, 1700, HH, [win(1244, 1783, 0, 470)]);
+  // --- entrance: splayed walls, steps 5.08 wide, glass vestibule 2.41 x 1.63 with double door
+  G.seg([828, 1578], [696, 1700], 23, 1, HH); G.seg([1068, 1578], [1204, 1700], 23, -1, HH);
+  for (const [x, y] of [[805, 1405], [1068, 1405], [805, 1555], [1068, 1555]]) G.col(x, y, x + 23, y + (y < 1500 ? 32 : 23), HH);
+  G.W(828, 1408, 1068, 1418, HH, [win(828, 858, 0, 470), gap(858, 1038, 240, { top: 470 }), win(1038, 1068, 0, 470)]);
+  G.W(811, 1437, 821, 1555, HH, [win(1437, 1555, 0, 470)]); G.W(1075, 1437, 1085, 1555, HH, [win(1437, 1555, 0, 470)]);
+  const ye = [1578, 1606, 1636, 1666, 1695];
+  for (let i = 0; i < 4; i++) { const k = ((ye[i] + ye[i + 1]) / 2 - 1578) * 132 / 122; G.rb(828 - k, ye[i], 1068 + k, ye[i + 1], -15 * (i + 1) - 30, -15 * (i + 1), STAIR, STAIR); }
+  G.rb(665, 1695, 1235, 1765, -105, -75, STAIR, STAIR);
+  // --- rear wall of the showroom: 1.54 passage and 0.90 opening to packing
+  G.W(23, 755, 396, 778, h); G.W(396, 755, 549, 778, h, [gap(396, 549)]); G.W(549, 755, 1597, 778, h, [gap(1121, 1211)]);
+  // --- safe (double walled) and its lobby
+  G.W(372, 778, 395, 898, h, [door(778, 898)]);                   // lobby door 1.20
+  G.W(23, 898, 372, 934, h, [door(155, 275)]);                    // safe door 1.20
+  G.W(23, 934, 68, 1186, h); G.W(358, 934, 395, 1186, h); G.W(23, 1186, 395, 1222, h);
+  G.W(372, 898, 395, 934, h);
+  G.fl([68, 934, 358, 1186], F.safe); G.fl([23, 778, 372, 898], F.svc);
+  dumbwaiter(G);
+  // --- bridal parlour (open to the showroom, one 15 cm step up) and change room behind a curtain
+  G.rb(23, 1222, 390, 1782, 0, 15, C(F.parl), C(F.parl));
+  G.W(372, 1585, 395, 1805, HH); G.W(23, 1782, 372, 1805, HH);
+  G.W(23, 1643, 372, 1651, 235, [gap(138, 258, 235)]);
+  G.rb(138, 1645, 258, 1649, 15, 215, C('#c0496b'), C('#c0496b'));
+  // --- rear block
+  G.W(286, 23, 309, 639, h); stairCore(G, h); wcBlock(G, h);
+  G.W(804, 319, 817, 398, h, [door(322, 398)]);                   // wash lobby / pantry door 0.76
+  G.fl([[573, Yin(573)], [804, Yin(804)], [804, 398], [573, 398]], F.wet);
+  G.W(1095, Yin(1095) - 5, 1118, 755, h);                          // pantry / packing wall
+  G.W(817, 643, 895, 655, h, [door(817, 895)]);                   // pantry door 0.80
+  G.W(895, 593, 1095, 605, h, [door(960, 1040)]); G.W(895, 605, 908, 755, h);   // small 1.88 x 1.50 room
+  G.fl([[817, Yin(817)], [1095, Yin(1095)], [1095, 593], [895, 593], [895, 643], [817, 643]], F.pantry);
+  G.fl([908, 605, 1095, 755], F.pantry);
+  G.fl([[1118, Yin(1118)], [1552, 755], [1118, 755]], F.pack);
+  G.fl([[23, 639], [550, 639], [550, 655], [895, 655], [895, 755], [23, 755]], F.svc);
+  eastFrame(G);
+  for (const s of [40, 100, 160]) { const p = P(s); G.box(p[0] + U[1] * 45, p[1] - U[0] * 45, 0, 70, 52, 52, Math.atan2(U[1], U[0]), STEEL, STEEL); }
+  // --- showroom floor and counters
+  G.fl([[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]], F.show);
+  for (const [x0, y0, x1, y1] of [[547, 778, 1117, 838], [1215, 778, 1575, 838], [547, 907, 783, 985], [871, 907, 1117, 985], [1207, 907, 1579, 985],
+    [547, 1161, 711, 1240], [1207, 1161, 1575, 1240], [547, 1383, 711, 1462], [1203, 1383, 1571, 1462], [474, 1614, 613, 1673]]) G.rb(x0, y0, x1, y1, 0, 90, COUNTER, C('#bfe3ec'));
+  G.rb(847, 1192, 1047, 1290, 0, 105, C('#7a5330'), C('#5d3f24'));
+  // --- stairs
+  G.flight(23, 153, 628, 148, 0, 255, 16);
+  G.flight(-120, 0, 298, 598, -165, 0, 10); G.rb(-120, 598, 0, 928, -15, 0, SLAB, SLAB); G.slope(-120, 0, 928, 1905, 0, -165, 12, C('#9aa0a8'));
+  escape(G, HH, 16);
+  // --- labels
+  G.label(1180, 1300, 'Showroom', `${area(1737)} · 14.04 × 8.81 m`, 200, 1.3);
+  G.label(947, 1241, 'Billing', null, 135);
+  G.label(205, 1430, 'Bridal parlour', area(246), 200); G.label(197, 1717, 'Change', '3.50 × 1.29 m', 200);
+  G.label(213, 1060, 'Safe', area(79), 150); G.label(240, 838, 'Safe lobby', 'dumbwaiter', 150);
+  G.label(955, 500, 'Pantry', area(65), 110); G.label(1290, 690, 'Packing', area(67), 110);
+  G.label(450, 705, 'Back corridor', null, 110); G.label(-60, 695, 'Back entrance', 'stair + ramp', 60);
+  G.label(950, 1740, 'Main entrance', 'steps 5.08 m wide', 30); G.label(1956, 1585, 'Escape stair', area(190), 60);
+  G.label(155, 380, 'Main stair', null, 240);
+  G.finish();
+}
+
+/* ================================================================== */
+/*  MEZZANINE  +2.55 m  (rear block and over the safe only)           */
+/* ================================================================== */
+const M = new Level('M', 'MEZZANINE  +2.55 m', 255, 'Walls 2.55 m · showroom and parlour are open voids');
+{
+  const h = 255;
+  M.slab([[0, 0], [309, 0], [309 + 778 * 1514 / 887, 778], [396, 778], [396, 1222], [0, 1222]], [[23, 148, 286, 625]]);
+  M.W(0, 0, 23, 1222, h, [win(637, 755, 100, 220)]);
+  M.D(0, 1500, h, EW);
+  M.W(286, 23, 309, 639, h, [door(25, 125)]);                     // stair landing -> lockers 1.00
+  M.W(23, 625, 286, 639, h);
+  stairCore(M, h, { noTech: true });
+  M.W(558, 655, 570, 755, h, [door(655, 755)]);                   // landing -> lockers 1.00
+  M.W(352, 755, 1597, 778, h);                                    // wall to the showroom void
+  M.W(373, 778, 396, 1222, h); M.W(23, 1199, 373, 1222, h);       // packing / store
+  dumbwaiter(M);
+  M.fl([[309, 27], [1552, 755], [573, 755], [573, 277], [309, 277]], F.lock);
+  M.fl([[23, 639], [550, 639], [550, 755], [352, 755], [352, 778], [373, 778], [373, 1199], [23, 1199]], F.store);
+  M.rb(768, 408, 808, 557, 0, 45, WOOD, WOOD); M.rb(768, 557, 1045, 597, 0, 45, WOOD, WOOD);       // L-shaped bench
+  M.rb(768, 705, 1238, 755, 0, 180, STEEL, STEEL); M.rb(573, 360, 620, 655, 0, 180, STEEL, STEEL);  // locker runs
+  eastFrame(M);
+  M.flight(156, 286, 148, 628, 0, 255, 16);
+  M.label(900, 520, 'Lockers', area(357), 140, 1.2); M.label(198, 990, 'Packing / Store', area(260), 140);
+  M.label(1100, 1250, 'Void over showroom', null, 30); M.label(198, 1500, 'Void over parlour', null, 30);
+  M.label(155, 380, 'Main stair', null, 240);
+  M.finish();
+}
+
+/* ================================================================== */
+/*  FIRST FLOOR  (walls 3.60 m)                                       */
+/* ================================================================== */
+const F1 = new Level('F', 'FIRST FLOOR  +5.10 m', 510, 'Offices · walls 3.60 m');
+{
+  const h = 360;
+  F1.slab([[0, 0], [309, 0], [1823, 887], [1823, 1905], [0, 1905]], [[156, 148, 286, 628]]);
+  F1.W(0, 0, 23, 1705, h, [win(637, 755, 112, 232), win(790, 1030, 112, 232), win(1051, 1182, 112, 232), win(1224, 1311, 112, 232), win(1330, 1666, 112, 232)]);
+  F1.D(0, DL, h, EW);
+  F1.W(1800, 887, 1823, 1905, h, [door(1517, 1637)]);
+  // front: solid at the conference room, glazed bays 2.61 / 5.42 / 5.56 to the terrace
+  F1.W(23, 1682, 396, 1705, h);
+  F1.col(657, 1682, 680, 1705, h); F1.col(1222, 1682, 1245, 1705, h);
+  for (const [a, b] of [[396, 657], [680, 1222], [1245, 1800]]) F1.W(a, 1686, b, 1700, h, [win(a, b, 0, 300)]);
+  // open terrace 2.00 deep
+  F1.W(13, 1892, 1800, 1905, 100); jali(F1, 0, 1705, 13, 1905, 290);
+  F1.fl([13, 1705, 1800, 1892], F.terr);
+  // rear block
+  F1.W(286, 23, 309, 639, h); stairCore(F1, h); wcBlock(F1, h);
+  F1.W(804, 319, 817, 398, h, [door(322, 398)]);
+  F1.fl([[573, Yin(573)], [804, Yin(804)], [804, 398], [573, 398]], F.sick);
+  F1.W(1013, Yin(1013) - 5, 1026, 655, h); F1.W(817, 643, 1013, 655, h, [door(817, 897)]);
+  F1.W(1013, 655, 1026, 755, h, [door(655, 755)]);                // sick room door 1.00
+  F1.fl([[817, Yin(817)], [1013, Yin(1013)], [1013, 643], [817, 643]], F.pantry);
+  F1.fl([[1026, Yin(1026)], [1552, 755], [1026, 755]], F.sick);
+  F1.fl([[23, 639], [550, 639], [550, 655], [1013, 655], [1013, 755], [23, 755]], F.svc);
+  F1.W(23, 755, 396, 778, h); F1.W(396, 755, 549, 778, h, [gap(396, 549)]); F1.W(549, 755, 1597, 778, h);
+  // two cabins and the conference room
+  F1.W(383, 778, 396, 1682, h, [door(778, 878), door(1092, 1182), door(1451, 1551)]);
+  F1.W(23, 1038, 383, 1051, h, [door(242, 342)]); F1.W(23, 1311, 383, 1324, h, [door(242, 342)]);
+  F1.col(373, 1182, 396, 1224, h);
+  F1.fl([23, 778, 383, 1038], F.office); F1.fl([23, 1051, 383, 1311], F.office); F1.fl([23, 1324, 383, 1682], F.conf);
+  dumbwaiter(F1);
+  F1.fl([[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [396, 1682]], F.show);
+  for (const x of [547, 852, 1170, 1463]) for (const y of [942, 1357]) F1.rb(x, y, x + 150, y + 150, 0, 75, WOOD, C('#c79a66'));
+  F1.rb(215, 1420, 310, 1610, 0, 75, WOOD, C('#c79a66'));
+  eastFrame(F1);
+  F1.rb(-120, 623, 0, 1695, -15, 0, SLAB, SLAB); F1.W(-120, 623, 0, 636, 100); F1.W(-120, 1682, 0, 1695, 100);
+  F1.flight(23, 148, 478, 148, 0, 180, 11); F1.rb(23, 23, 286, 148, 165, 180, STAIR, STAIR); F1.flight(156, 286, 148, 478, 180, 360, 11);
+  escape(F1, h, 11);
+  F1.label(1100, 1230, 'Open office', `${area(1708)} · 14.04 × 8.81 m`, 200, 1.3);
+  F1.label(203, 908, 'Office', area(100), 200); F1.label(203, 1181, 'Office', area(100), 200); F1.label(203, 1503, 'Conference', area(137), 200);
+  F1.label(900, 1800, 'Open terrace', area(376), 110); F1.label(1280, 690, 'Sick room', area(89), 130);
+  F1.label(915, 540, 'Pantry', area(57), 130); F1.label(690, 345, 'Rest', area(38), 130);
+  F1.label(1956, 1585, 'Escape stair', null, 60); F1.label(155, 380, 'Main stair', null, 300);
+  F1.finish();
+}
+
+/* ================================================================== */
+/*  SECOND FLOOR  (walls 3.60 m)                                      */
+/* ================================================================== */
+const S2 = new Level('S', 'SECOND FLOOR  +8.70 m', 870, 'Manufacturing · walls 3.60 m');
+{
+  const h = 360;
+  S2.slab([[0, 0], [309, 0], [1823, 887], [1823, 1905], [0, 1905]], [[156, 148, 286, 478]]);
+  S2.W(0, 0, 23, 1905, h, [win(637, 755, 100, 220), win(797, 997, 100, 220)]);
+  S2.D(0, DL, h, EW);
+  S2.W(1800, 887, 1823, 1705, h, [door(1517, 1637)]);
+  // front: solid 6.57, glazed 5.42, solid 6.02
+  S2.W(23, 1682, 680, 1705, h); S2.W(680, 1686, 1222, 1700, h, [win(680, 1222, 0, 300)]); S2.W(1222, 1682, 1800, 1705, h);
+  S2.W(23, 1892, 397, 1905, h); S2.W(397, 1892, 1823, 1905, 100); jali(S2, 1810, 1705, 1823, 1892, 290);
+  S2.fl([23, 1705, 1810, 1892], F.terr);
+  // rear block
+  S2.W(286, 23, 309, 639, h); stairCore(S2, h); wcBlock(S2, h);
+  S2.W(804, 655, 817, 755, h, [door(655, 755)]);                  // lockers door
+  S2.fl([[573, Yin(573)], [1552, 755], [817, 755], [817, 398], [573, 398]], F.lock);
+  S2.fl([[23, 639], [550, 639], [550, 655], [804, 655], [804, 755], [23, 755]], F.svc);
+  S2.rb(918, 705, 1367, 755, 0, 180, STEEL, STEEL); S2.rb(918, 571, 1176, 610, 0, 45, WOOD, WOOD);
+  S2.W(23, 755, 396, 778, h); S2.W(396, 755, 549, 778, h, [gap(396, 549)]); S2.W(549, 755, 1597, 778, h);
+  // casting room
+  S2.W(383, 778, 396, 1211, h, [door(930, 1030)]); S2.W(23, 1198, 383, 1211, h);
+  S2.fl([23, 778, 383, 1198], F.cast); dumbwaiter(S2);
+  S2.fl([[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [23, 1682], [23, 1211], [396, 1211]], F.mfg);
+  for (const [x0, y0, x1, y1] of [[546, 1039, 1567, 1198], [275, 1383, 619, 1540], [1278, 1383, 1567, 1540], [767, 1456, 1113, 1660]]) S2.rb(x0, y0, x1, y1, 0, 85, WOOD, C('#c79a66'));
+  eastFrame(S2);
+  S2.rb(-120, 623, 0, 1670, -15, 0, SLAB, SLAB); S2.W(-120, 623, 0, 636, 100); S2.W(-120, 997, 0, 1010, 100);
+  S2.flight(23, 148, 478, 148, 0, 180, 11); S2.rb(23, 23, 286, 148, 165, 180, STAIR, STAIR); S2.flight(156, 286, 148, 478, 180, 360, 11);
+  escape(S2, h, 11);
+  S2.label(1100, 1290, 'Manufacturing', area(1708), 200, 1.3); S2.label(203, 988, 'Casting', area(159), 200);
+  S2.label(1150, 640, 'Lockers', area(212), 130); S2.label(900, 1800, 'Open terrace', area(376), 110);
+  S2.label(1956, 1585, 'Escape stair', null, 60); S2.label(155, 380, 'Main stair', null, 300);
+  S2.finish();
+}
+
+/* ================================================================== */
+/*  ROOF TERRACE  (stair / lift tower 3.35 m, parapet 1.00 m)         */
+/* ================================================================== */
+const R = new Level('R', 'ROOF TERRACE  +12.30 m', 1230, 'Tower walls 3.35 m (roof cut away) · parapet 1.00 m');
+{
+  const h = 335;
+  R.slab([[0, 0], [309, 0], [1823, 887], [1823, 1905], [0, 1905]], [[23, 148, 286, 478]], 15, C(F.roof));
+  R.W(0, 0, 23, 782, h); R.W(23, 0, 309, 23, h, [win(135, 175, 60, 300)]);
+  R.D(0, 305, h); R.W(286, 23, 309, 782, h);
+  R.W(309, 277, 573, 300, h); R.W(550, 300, 573, 782, h);
+  R.W(309, 759, 550, 782, h, [door(309, 409)]);                   // door 1.00 onto the roof
+  R.W(563, 176, 573, 277, h, [door(181, 277)]);                   // tech door 1.00
+  R.fl([[309, 27], [573, Yin(573)], [573, 277], [309, 277]], F.tech);
+  R.rb(320, 311, 540, 500, 0, 2, C(F.lift), C(F.lift));
+  // parapets
+  R.D(305, DL, 100, [], 13); R.W(1810, 887, 1823, 1905, 100, [gap(1517, 1637, 0)]);
+  R.W(0, 1892, 1810, 1905, 100); R.W(0, 782, 13, 1892, 100);
+  escape(R, 0, 0, 'roof');
+  R.label(1000, 1300, 'Open roof terrace', null, 60, 1.3); R.label(420, 185, 'Tech', '2.64 × 2.54 m', 150);
+  R.label(430, 400, 'Lift machinery', null, 150); R.label(430, 640, 'Tank above', '17 m³', 150);
+  R.label(155, 610, 'Tank above', '30 m³', 150); R.label(155, 300, 'Stair head', null, 60);
+  R.finish();
+}
+
+/* ================================================================== */
+/*  Scene, layout and controls                                        */
+/* ================================================================== */
+const levels = [B, G, M, F1, S2, R];
+const heights = { B: '2.80 m', G: '2.55 / 5.10 m', M: '2.55 m', F: '3.60 m', S: '3.60 m', R: '3.35 m tower' };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9edf1');
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 600);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 260;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b2a6, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 2.1); sun.position.set(-40, 90, 55); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 1, far: 260 }); scene.add(sun);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0xdfe4e8, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const root = new THREE.Group(); root.scale.setScalar(0.01); root.position.set(-9.6, 0, -9.5); scene.add(root);
+for (const L of levels) { root.add(L.group); L.target = new THREE.Vector3(); }
+
+let mode = 'side', gapCm = 500, groundY = -1.85;
+function layout() {
+  levels.forEach((L, i) => {
+    if (mode === 'side') L.target.set((i % 3 - 1) * 2900, 0, (i < 3 ? -1 : 1) * 1500);
+    else L.target.set(0, L.base + 280 + i * gapCm, 0);
+  });
+  groundY = mode === 'side' ? -1.85 : -0.2;
+  // stacked: titles move beside the building and room labels hide behind walls so floors do not clutter each other
+  for (const L of levels) {
+    const st = mode === 'stack';
+    L.title.position.set(st ? 2750 : 900, 120, st ? 900 : 2230); L.title.scale.copy(L.title.userData.s).multiplyScalar(st ? 0.85 : 1);
+    for (const sp of L.labels.children) if (sp !== L.title) { sp.material.depthTest = st; sp.material.needsUpdate = true; }
+  }
+}
+function frame() {
+  if (mode === 'side') { controls.target.set(-5, 0, 3); camera.position.set(-5, 72, 58); }
+  else { const top = (1230 + 280 + 5 * gapCm + 335) / 100; controls.target.set(0, top / 2, 0); camera.position.set(-34 - top * 0.35, top * 0.75 + 26, 46 + top * 0.45); }
+}
+layout(); for (const L of levels) L.group.position.copy(L.target); ground.position.y = groundY; frame();
+
+// ---- UI ----
+const $ = s => document.querySelector(s);
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+  $('#gapBox').style.display = mode === 'stack' ? 'block' : 'none'; layout(); frame();
+});
+const showGap = () => $('#gapVal').textContent = gapCm ? `· ${(gapCm / 100).toFixed(1)} m` : '· assembled';
+$('#gap').oninput = e => { gapCm = +e.target.value; showGap(); layout(); }; showGap();
+$('#labels').onchange = e => levels.forEach(L => L.labels.visible = e.target.checked);
+for (const L of [...levels].reverse()) {
+  const el = document.createElement('label');
+  el.innerHTML = `<input type="checkbox" checked> ${L.name.split('  ')[0].toLowerCase().replace(/^./, c => c.toUpperCase())} <small>${heights[L.key]}</small>`;
+  el.querySelector('input').onchange = e => L.group.visible = e.target.checked;
+  $('#floors').appendChild(el);
+}
+
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+renderer.setAnimationLoop(() => {
+  for (const L of levels) L.group.position.lerp(L.target, 0.12);
+  ground.position.y += (groundY - ground.position.y) * 0.12;
+  controls.update(); renderer.render(scene, camera);
+});
+window.__ready = true; window.__view = { camera, controls };
+</script>
+<script>
+  // shown only if three.js could not be loaded from the CDN
+  addEventListener('load', () => setTimeout(() => {
+    if (!window.__ready) { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = 'The 3D library could not be loaded. Please check the internet connection and reload.'; }
+  }, 6000));
+</script>
+</body>
+</html>
