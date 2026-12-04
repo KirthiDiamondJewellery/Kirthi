@@ -589,6 +589,73 @@ defTex('floralp', 0, mkTex(512, 832, (c, w, h) => { c.fillStyle = '#f1e7d2'; c.f
 function lantern(L, x, y, z, top, sc = 1) { L.at(x, y, 0, () => { L.cy(0, 0, z + 30 * sc, top, 0.5, K.char, { seg: 5 }); L.sp(0, 0, z, 17 * sc, C('#ffc27a'), { m: 'glow', s: [1, 1, 1.5], seg: 14 }); for (const k of [-18, 0, 18]) L.tor(0, 0, z + k * sc, (17 - Math.abs(k) * 0.28) * sc, 0.8, K.bronze, { seg: 20 }); L.cy(0, 0, z + 24 * sc, z + 30 * sc, 6 * sc, K.bronze, { seg: 10 }); L.bulb(0, 0, z, 120); }); }
 function plate(L, x, y, rot, z, r, col = K.brass) { L.at(x, y, rot, () => { L.sp(0, 1.5, z, r, col, { m: 'metal', s: [1, 0.1, 1], seg: 20 }); L.tor(0, 2.4, z, r * 0.62, 0.9, col, { m: 'metal', tilt: H90, seg: 24 }); }); }
 function statue(L, x, y, rot = 0) { L.at(x, y, rot, () => { L.b(0, 0, 0, 6, 44, 44, K.char); L.tx('trav', 0, 0, 6, 112, 38, 38); L.b(0, 0, 112, 115, 42, 42, K.brass, { m: 'metal' }); _bust(L, 0, 0, 115, 'cream', 1.9, 'muse'); L.bulb(0, 8, 150, 70); }); }
+/* ---------- fourth pass: maximalist layer after Sabyasachi's Mumbai and New York stores ---------- */
+Object.assign(K, { oxblood: C('#6e1f2c'), emerald: C('#1d5a47'), ink: C('#1f2f58'), mahog: C('#43200f'), blush: C('#f9bca2'), cobalt: C('#23468f') });
+const _fl = (c, x, y, r, col, n = 6) => { c.fillStyle = col; for (let k = 0; k < n; k++) { const a = k * 6.283 / n; c.beginPath(); c.ellipse(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6, r * .55, r * .34, a, 0, 7); c.fill(); } c.fillStyle = '#e3b84f'; c.beginPath(); c.arc(x, y, r * .26, 0, 7); c.fill(); };
+const _leaf = (c, x, y, a, l, col) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.ellipse(l / 2, 0, l / 2, l * .19, 0, 0, 7); c.fill(); c.restore(); };
+const _tiger = (c, x, y, s, flip) => { c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.fillStyle = '#d98a2b'; c.beginPath(); c.ellipse(0, 0, 46, 17, 0, 0, 7); c.fill(); c.beginPath(); c.arc(50, -10, 15, 0, 7); c.fill(); for (const lx of [-34, -18, 20, 34]) c.fillRect(lx - 4, 8, 8, 26);
+  c.strokeStyle = '#d98a2b'; c.lineWidth = 6; c.beginPath(); c.moveTo(-44, -4); c.quadraticCurveTo(-74, -10, -70, -36); c.stroke(); c.fillStyle = '#f4e3c2'; c.beginPath(); c.ellipse(54, -5, 8, 6, 0, 0, 7); c.fill();
+  c.strokeStyle = '#2a1608'; c.lineWidth = 3.4; for (let i = -36; i < 40; i += 11) { c.beginPath(); c.moveTo(i, -16); c.quadraticCurveTo(i + 5, -2, i - 1, 10); c.stroke(); } c.fillStyle = '#2a1608'; c.beginPath(); c.arc(55, -13, 2, 0, 7); c.fill(); c.beginPath(); c.arc(40, -22, 4, 0, 7); c.arc(58, -24, 4, 0, 7); c.fill(); c.restore(); };
+// house wallpaper: oxblood ground, gilt vines, blossoms, a tiger in every repeat
+defTex('nilaya', 200, mkTex(512, 512, (c, w, h) => { c.fillStyle = '#4c1721'; c.fillRect(0, 0, w, h); mottle(c, w, h, 120, ['#63202b', '#35101a', '#571a26'], 30, 110, 0.12);
+  const wrap = f => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { c.save(); c.translate(ox, oy); f(); c.restore(); } };
+  wrap(() => { c.strokeStyle = '#c9a04a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(60, 540); c.bezierCurveTo(-40, 380, 220, 300, 110, 150); c.bezierCurveTo(50, 60, 150, 20, 60, -30); c.stroke(); c.beginPath(); c.moveTo(330, 530); c.bezierCurveTo(450, 400, 250, 300, 380, 190); c.bezierCurveTo(470, 100, 320, 60, 330, -20); c.stroke(); });
+  const L = []; for (let i = 0; i < 120; i++) L.push([rnd() * w, rnd() * h, rnd() * 6.3, 16 + rnd() * 16, pick(['#2a5a45', '#356e54', '#1f4638', '#7a7a42', '#8e7a3a'])]);
+  const F = []; for (let i = 0; i < 34; i++) F.push([rnd() * w, rnd() * h, 6 + rnd() * 6, pick(['#d9bfa0', '#c97f6c', '#d6a394', '#c9a04a', '#b98a86'])]);
+  wrap(() => { for (const l of L) _leaf(c, ...l); for (const f of F) _fl(c, ...f); _tiger(c, 250, 400, .5, false); _tiger(c, 60, 130, .42, true); }); }), { rough: 0.85, env: 0.2 });
+// Persian carpets
+const carpet = (field, border, acc) => mkTex(384, 512, (c, w, h) => { c.fillStyle = border; c.fillRect(0, 0, w, h); c.fillStyle = '#e9d9b8'; c.fillRect(14, 14, w - 28, h - 28); c.fillStyle = border; c.fillRect(20, 20, w - 40, h - 40);
+  for (let i = 0; i < 26; i++) { const t = i / 26; for (const [x, y] of [[40 + t * (w - 80), 36], [40 + t * (w - 80), h - 36], [36, 40 + t * (h - 80)], [w - 36, 40 + t * (h - 80)]]) _fl(c, x, y, 9, i % 2 ? '#e9d9b8' : acc, 4); }
+  c.fillStyle = '#e9d9b8'; c.fillRect(54, 54, w - 108, h - 108); c.fillStyle = field; c.fillRect(59, 59, w - 118, h - 118);
+  for (let i = 0; i < 110; i++) { const x = 70 + rnd() * (w - 140), y = 70 + rnd() * (h - 140); rnd() < .5 ? _fl(c, x, y, 5 + rnd() * 6, pick(['#e9d9b8', acc, border, '#c9a04a']), 5) : _leaf(c, x, y, rnd() * 6.3, 16, pick([border, '#c9a04a', '#e9d9b8'])); }
+  for (const [x, y] of [[59, 59], [w - 59, 59], [59, h - 59], [w - 59, h - 59]]) { c.fillStyle = border; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 74, 0, 7); c.fill(); c.strokeStyle = '#e9d9b8'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 74, 0, 7); c.stroke(); }
+  c.fillStyle = border; c.fillRect(0, 0, w, 20); c.fillRect(0, h - 20, w, 20); c.fillRect(0, 0, 20, h); c.fillRect(w - 20, 0, 20, h); c.save(); c.translate(w / 2, h / 2);
+  for (const [r, col] of [[1, '#e9d9b8'], [.94, border], [.7, acc], [.46, '#e9d9b8'], [.3, field]]) { c.fillStyle = col; c.beginPath(); for (let k = 0; k <= 32; k++) { const a = k * PI / 16, m = 1 + .12 * Math.cos(a * 8); c.lineTo(Math.cos(a) * 92 * r * m, Math.sin(a) * 132 * r * m); } c.fill(); }
+  c.restore(); _fl(c, w / 2, h / 2, 22, '#c9a04a', 8); for (let y = 0; y < h; y += 3) { c.fillStyle = 'rgba(0,0,0,' + (0.03 + rnd() * 0.05) + ')'; c.fillRect(0, y, w, 1); } }, false);
+defTex('persR', 0, carpet('#7c1f26', '#1b2a4a', '#c56a4a'), { rough: 1, env: 0.08 });
+defTex('persB', 0, carpet('#1d2f55', '#7a2228', '#c9a04a'), { rough: 1, env: 0.08 });
+defTex('persG', 0, carpet('#1f5645', '#5e1a22', '#d9b46a'), { rough: 1, env: 0.08 });
+// paintings for the salon hang: Pichhwai lotus pond, peacock under a gilt arch, miniature portrait, jungle tiger, company-school botanical, sepia portrait
+const pic = (n, draw) => defTex('p' + n, 0, mkTex(256, 320, draw, false), { rough: 0.6, env: 0.3 });
+pic(0, (c, w, h) => { c.fillStyle = '#14254a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.fillStyle = pick(['#2d6e52', '#3f8a63', '#235a47']); c.beginPath(); c.ellipse(rnd() * w, 60 + rnd() * 250, 22 + rnd() * 12, 10 + rnd() * 6, 0, 0, 7); c.fill(); }
+  for (let i = 0; i < 16; i++) _fl(c, 20 + rnd() * 216, 50 + rnd() * 250, 13 + rnd() * 8, pick(['#f0a8b4', '#f6d0d4', '#e2718a']), 7);
+  for (const [x, y, f] of [[70, 110, 1], [180, 180, -1], [90, 250, 1]]) { c.save(); c.translate(x, y); c.scale(f, 1); c.fillStyle = '#f4ecd8'; c.beginPath(); c.ellipse(0, 0, 30, 15, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, -12, 11, 9, -.4, 0, 7); c.fill(); for (const lx of [-20, -8, 12, 22]) c.fillRect(lx, 8, 5, 20); c.fillStyle = '#c9a04a'; c.fillRect(-10, -15, 18, 5); c.restore(); }
+  c.strokeStyle = '#c9a04a'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); });
+pic(1, (c, w, h) => { c.fillStyle = '#8c1c22'; c.fillRect(0, 0, w, h); c.fillStyle = '#d4a940'; c.fillRect(0, 0, w, h); c.fillStyle = '#7d1a20'; c.beginPath(); c.moveTo(26, h - 22); c.lineTo(26, 130); for (let k = 0; k <= 7; k++) { const a = PI - k * PI / 7; c.arc(128 + Math.cos(a + PI / 14) * 104, 130 - Math.sin(a + PI / 14) * 96, 23, 0, 7); } c.lineTo(230, h - 22); c.closePath(); c.fill();
+  for (let k = -5; k <= 5; k++) { const a = -H90 + k * .27; c.strokeStyle = '#1f6f5c'; c.lineWidth = 9; c.beginPath(); c.moveTo(128, 230); c.lineTo(128 + Math.cos(a) * 118, 230 + Math.sin(a) * 150); c.stroke(); c.fillStyle = '#e3b84f'; c.beginPath(); c.arc(128 + Math.cos(a) * 112, 230 + Math.sin(a) * 143, 10, 0, 7); c.fill(); c.fillStyle = '#1c3f8a'; c.beginPath(); c.arc(128 + Math.cos(a) * 112, 230 + Math.sin(a) * 143, 5, 0, 7); c.fill(); }
+  c.fillStyle = '#1c4f9a'; c.beginPath(); c.ellipse(128, 245, 26, 40, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(128, 190, 9, 30, 0, 0, 7); c.fill(); c.beginPath(); c.arc(128, 160, 12, 0, 7); c.fill(); c.fillStyle = '#e3b84f'; c.beginPath(); c.moveTo(138, 158); c.lineTo(154, 163); c.lineTo(138, 166); c.fill(); for (const dx of [-7, 0, 7]) { c.beginPath(); c.arc(128 + dx, 142, 3, 0, 7); c.fill(); } });
+pic(2, (c, w, h) => { c.fillStyle = '#e9d6a8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) _fl(c, rnd() < .5 ? 6 + rnd() * 22 : w - 28 + rnd() * 22, rnd() * h, 6, pick(['#b9443c', '#1f5a48', '#23468f']), 5); c.fillStyle = '#2c6660'; c.fillRect(38, 34, w - 76, h - 68); c.strokeStyle = '#c9a04a'; c.lineWidth = 5; c.strokeRect(38, 34, w - 76, h - 68);
+  c.fillStyle = '#c98f66'; c.beginPath(); c.ellipse(128, 150, 30, 38, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(150, 140); c.lineTo(170, 158); c.lineTo(150, 164); c.fill(); c.fillStyle = '#b3262e'; c.beginPath(); c.ellipse(120, 116, 42, 26, -.2, 0, 7); c.fill(); c.fillStyle = '#e3b84f'; c.beginPath(); c.arc(150, 104, 7, 0, 7); c.fill(); c.fillRect(146, 76, 4, 26);
+  c.fillStyle = '#f0e6d0'; c.beginPath(); c.moveTo(60, 286); c.quadraticCurveTo(70, 196, 128, 190); c.quadraticCurveTo(190, 196, 198, 286); c.fill(); c.fillStyle = '#1c1c1c'; c.beginPath(); c.arc(140, 146, 3, 0, 7); c.fill(); for (let k = 0; k < 9; k++) { c.fillStyle = k % 2 ? '#1f6f5c' : '#e3b84f'; c.beginPath(); c.arc(96 + k * 8, 206 + Math.sin(k * PI / 8) * 20, 4.5, 0, 7); c.fill(); } });
+pic(3, (c, w, h) => { c.fillStyle = '#16332b'; c.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) _leaf(c, rnd() * w, rnd() * h, rnd() * 6.3, 50 + rnd() * 50, pick(['#1f5a48', '#2f7a5a', '#0f2a22', '#52803f'])); c.fillStyle = 'rgba(12,30,24,.45)'; c.fillRect(0, 150, w, 120); _tiger(c, 120, 215, 1.5, false); for (let i = 0; i < 14; i++) _leaf(c, rnd() * w, 250 + rnd() * 70, -H90 + rnd() - .5, 70, pick(['#2f7a5a', '#52803f'])); for (let i = 0; i < 6; i++) _fl(c, rnd() * w, rnd() * 120, 12, '#e79a82'); });
+pic(4, (c, w, h) => { c.fillStyle = '#efe4c8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#55703f'; c.lineWidth = 5; c.beginPath(); c.moveTo(128, 300); c.bezierCurveTo(90, 220, 170, 160, 120, 40); c.stroke(); for (let i = 0; i < 14; i++) { const t = i / 14, y = 290 - t * 240, x = 128 + Math.sin(t * 5) * 22; _leaf(c, x, y, i % 2 ? -.5 : PI + .5, 56, i % 3 ? '#55703f' : '#7c9a5a'); } for (const [x, y, r] of [[120, 46, 26], [84, 110, 20], [170, 130, 22], [100, 190, 18]]) _fl(c, x, y, r, '#b9343c', 6);
+  c.fillStyle = '#23468f'; c.beginPath(); c.ellipse(196, 70, 20, 11, -.3, 0, 7); c.fill(); c.beginPath(); c.arc(214, 58, 8, 0, 7); c.fill(); c.fillStyle = '#e3b84f'; c.beginPath(); c.moveTo(221, 56); c.lineTo(234, 59); c.lineTo(221, 62); c.fill(); c.fillStyle = '#23468f'; c.beginPath(); c.moveTo(180, 72); c.lineTo(146, 92); c.lineTo(182, 80); c.fill(); });
+pic(5, (c, w, h) => { c.fillStyle = '#241812'; c.fillRect(0, 0, w, h); const g = c.createRadialGradient(128, 150, 20, 128, 160, 130); g.addColorStop(0, '#b79a72'); g.addColorStop(1, '#5a4330'); c.fillStyle = g; c.beginPath(); c.ellipse(128, 160, 96, 126, 0, 0, 7); c.fill(); c.strokeStyle = '#c9a04a'; c.lineWidth = 5; c.stroke();
+  c.fillStyle = '#3a2a1e'; c.beginPath(); c.ellipse(128, 118, 40, 46, 0, 0, 7); c.fill(); c.fillStyle = '#d7b892'; c.beginPath(); c.ellipse(128, 128, 28, 36, 0, 0, 7); c.fill(); c.fillStyle = '#6e1f2c'; c.beginPath(); c.moveTo(50, 272); c.quadraticCurveTo(66, 180, 128, 172); c.quadraticCurveTo(190, 180, 206, 272); c.fill(); c.fillStyle = '#d7b892'; c.fillRect(116, 158, 24, 22);
+  for (let k = 0; k < 11; k++) { c.fillStyle = '#e8c865'; c.beginPath(); c.arc(92 + k * 7.2, 186 + Math.sin(k * PI / 10) * 26, 4.2, 0, 7); c.fill(); } c.fillStyle = '#e8c865'; c.beginPath(); c.arc(128, 90, 5, 0, 7); c.fill(); c.fillRect(126, 78, 4, 12); c.fillStyle = '#1f6f5c'; c.beginPath(); c.arc(128, 222, 7, 0, 7); c.fill(); });
+
+function gilt(L, lx, z, w, h, name) { L.b(lx, 1.6, z - 6, z + h + 6, w + 12, 3.2, K.brass, { m: 'metal' }); L.b(lx, 2.6, z - 2.5, z + h + 2.5, w + 5, 2.4, K.mahog); L.tx(name, lx, 3.6, z, z + h, w, 1); }
+function salon(L, x, y, rot, items) { L.at(x, y, rot, () => items.forEach(i => gilt(L, ...i))); }
+function rug(L, name, x, y, rot, w, d, z = 2.2) { L.at(x, y, rot, () => { L.tx(name, 0, 0, z, z + 0.7, w, d); for (const s of [-1, 1]) L.b(0, s * (d / 2 + 2.5), z, z + 0.4, w - 6, 5, K.cream); }); }
+function _canton(L, lx, ly, z, sc = 1) { const p = [[0, 0], [5, 0], [6, 2], [9.5, 9], [10, 15], [8, 21], [4.5, 24], [5, 26]].map(q => [q[0] * sc, q[1] * sc]); L.lathe(lx, ly, z, p, K.ivory, { seg: 16 });
+  for (const [h, r] of [[4, 7.3], [11.5, 10.1], [20, 8.7], [22.5, 6.4]]) L.tor(lx, ly, z + h * sc, r * sc, 0.38 * sc, K.cobalt, { seg: 18 }); for (let k = 0; k < 12; k++) L.sp(lx + Math.cos(k * .5236) * 10.05 * sc, ly + Math.sin(k * .5236) * 10.05 * sc, z + 16 * sc, .9 * sc, K.cobalt, { seg: 5, s: [1, 1, 1.8] });
+  L.cy(lx, ly, z + 26 * sc, z + 30 * sc, 5.4 * sc, K.cobalt, { r2: 2, seg: 12 }); L.sp(lx, ly, z + 31.5 * sc, 1.7 * sc, K.brass, { m: 'metal', seg: 6 }); }
+function urn(L, x, y, sc = 2.1) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 46, 15, K.mahog, { r2: 12, seg: 8 }); L.cy(0, 0, 46, 49, 19, K.brass, { m: 'metal', seg: 8 }); _canton(L, 0, 0, 49, sc); }); }
+function _tlamp(L, lx, ly, z, col = K.blush) { L.lathe(lx, ly, z, [[0, 0], [7, 0], [7, 2], [2, 5], [4.5, 14], [1.5, 24], [1.2, 34]], K.brass, { m: 'metal', seg: 10 }); L.cy(lx, ly, z + 30, z + 47, 12.5, col, { m: 'glow', r2: 7.5, seg: 14 });
+  L.tor(lx, ly, z + 30, 12.5, 0.7, K.brass, { m: 'metal', seg: 16 }); L.bulb(lx, ly, z + 38, 60); }
+function shadeChand(L, x, y, z, top, n = 6, R = 36) { L.at(x, y, 0, () => { L.cy(0, 0, z + 34, top, 0.8, K.brass, { m: 'metal', seg: 6 }); L.lathe(0, 0, z - 16, [[0, 0], [3, 2], [7, 10], [3, 18], [5, 26], [2.4, 34], [6, 44], [1.5, 50]], K.brass, { m: 'metal', seg: 12 }); L.sp(0, 0, z - 20, 4.4, C('#fff3df'), { m: 'clear', seg: 8, s: [1, 1, 1.5] });
+  for (let k = 0; k < n; k++) { const a = k * 6.283 / n, c = Math.cos(a), s = Math.sin(a); for (let j = 1; j <= 4; j++) L.sp(c * R * j / 4.4, s * R * j / 4.4, z - 2 - Math.sin(j / 4 * PI) * 7, 1.8, K.brass, { m: 'metal', seg: 5 });
+    L.cy(c * R, s * R, z - 3, z - 1.5, 4.6, K.brass, { m: 'metal', seg: 8 }); L.cy(c * R, s * R, z - 1.5, z + 6, 1.1, K.ivory, { seg: 5 }); L.cy(c * R, s * R, z + 4, z + 15, 7.8, K.blush, { m: 'glow', r2: 4, seg: 10 }); L.sp(c * R, s * R, z - 8, 2.2, C('#fff3df'), { m: 'clear', seg: 6, s: [1, 1, 1.6] }); }
+  L.bulb(0, 0, z + 8, R * 4.2); }); }
+function drape(L, x, y, rot, w, z0, z1, col = K.oxblood) { L.at(x, y, rot, () => { const n = Math.max(3, Math.round(w / 9)); for (let i = 0; i < n; i++) L.cy(-w / 2 + (i + .5) * w / n, 4 + (i % 2) * 2, z0, z1, w / n * .62, col, { seg: 7, s: [1, 0.75] });
+  L.b(0, 5, z1, z1 + 9, w + 6, 9, col); L.b(0, 5, z1 + 9, z1 + 11.5, w + 12, 3, K.brass, { m: 'metal' }); L.tor(0, 5, z0 + (z1 - z0) * .42, w * .36, 1.3, K.brass, { m: 'metal', seg: 14 }); }); }
+function curio(L, x, y, rot, w = 130, h = 228, d = 38) { L.at(x, y, rot, () => { const D = d / 2;
+  L.b(0, D, 0, 78, w, d, K.mahog); L.b(0, D + 1, 78, 81, w + 5, d + 4, K.brass, { m: 'metal' }); L.b(0, 1.5, 81, h, w, 3, K.oxblood); for (const s of [-1, 1]) L.b(s * (w / 2 - 2), D, 81, h, 4, d, K.mahog); L.b(0, D, h, h + 8, w + 8, d + 5, K.mahog); L.b(0, D, h + 8, h + 10.5, w + 12, d + 8, K.brass, { m: 'metal' });
+  L.ex(archFrame(w * .5, 34, w * .25, 5), 4, 0, d - 2, h + 10, K.mahog); L.b(0, d - 1, 81, h, w - 8, 0.6, C('#eaf2f0'), { m: 'glass' }); L.b(0, d - .6, 81, h, 2.4, 1.6, K.brass, { m: 'metal' });
+  for (const s of [-1, 1]) { L.b(s * w / 4, d + .4, 12, 68, w / 2 - 14, 1, K.walnut); L.sp(s * 7, d + 1.6, 44, 1.8, K.brass, { m: 'metal', seg: 6 }); } L.b(0, D, h - 4, h - 2.6, w - 10, d - 8, K.glowW, { m: 'glow' });
+  const zs = [81, 81 + (h - 81) / 3, 81 + 2 * (h - 81) / 3]; zs.forEach((z, r) => { if (r) L.b(0, D, z - 2, z, w - 8, d - 4, K.mahog); let lx = -w / 2 + 10; const mode = (r + (x > 1000 ? 1 : 0)) % 3;
+    while (lx < w / 2 - 14) { const k = rnd(); if (mode === 0 || k < .45) { const bw = 3 + rnd() * 3, bh = 22 + rnd() * 12; L.b(lx + bw / 2, D - 2, z, z + bh, bw, 17, pick([K.oxblood, K.mahog, K.emerald, K.ink, K.taupe, K.terra]), { top: K.cream }); lx += bw + .5; }
+      else if (k < .75) { _canton(L, lx + 10, D, z, 0.75 + rnd() * .3); lx += 24; } else { L.sp(lx + 8, D, z + 5, 7, K.brass, { m: 'metal', s: [1, 1, .7], seg: 10 }); L.cy(lx + 8, D, z, z + 2, 4, K.brass, { m: 'metal', seg: 8 }); lx += 20; } } }); L.bulb(0, d + 10, h - 20, 0); }); }
 
 /* ================================================================== */
 /*  Furnishing, floor by floor (nothing here changes walls or rooms)  */
@@ -605,7 +672,8 @@ function furnishG(L) {
   L.flt('oak', [[396, 905], [1385, 905], [1385, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
   L.flt('chevron', [396, 778, 1385, 905]); L.r(396, 903, 1385, 907, 1.8, 2.6, K.brass, 'metal');
   L.flt('tile', [828, 1418, 1068, 1570], 2.0); L.flt('tile', [848, 1040, 1048, 1408], 2.2); L.r(844, 1036, 1052, 1408, 1.6, 2.0, K.brass, 'metal');
-  L.tx('lattice', 662, 778.5, 0, 255, 236, 0.8); L.tx('lattice', 1298, 778.5, 0, 255, 150, 0.8); L.tx('lattice', 1490, 778.5, 0, 255, 196, 0.8);
+  L.tx('nilaya', 662, 778.5, 0, 255, 236, 0.8); L.tx('nilaya', 1298, 778.5, 0, 255, 150, 0.8); L.tx('nilaya', 1490, 778.5, 0, 255, 196, 0.8);
+  drape(L, 803, 786, 0, 26, 0, 250); drape(L, 1077, 786, 0, 26, 0, 250);
   // ---- rear wall: stone-framed arched niches, the atelier corner with the logo above, and the staff counters
   [[600, ['sage', 'cream']], [712, ['floral', 'char']], [1300, ['teal', 'cream']]].forEach(([x, st]) => vitrine(L, x, 778, 0, st, 104));
   L.tx('flute', 940, 780, 0, 255, 300, 4); L.b(940, 782, 255, 258, 304, 8, K.brass, { m: 'metal' });
@@ -614,7 +682,8 @@ function furnishG(L) {
   bench(L, 878, 818, 0, 'file'); bench(L, 1004, 818, 0, 'set');                 // a goldsmith and a setter work here in view of the clients
   for (const [x, w, kind] of [[670, 220, 0], [940, 230, 1], [1250, 220, 0]]) {
     counter(L, x, 940, 0, w, 66);
-    for (const dx of [-w / 4.2, w / 4.2]) barrel(L, x + dx, 1016, PI, kind ? K.rust : (x < 900 ? K.olive : K.teal));
+    for (const dx of [-w / 4.2, w / 4.2]) barrel(L, x + dx, 1016, PI, kind ? K.oxblood : (x < 900 ? K.emerald : K.ink));
+    L.at(x, 940, 0, () => _tlamp(L, (kind ? -1 : 1) * (w / 2 - 26), -8, 82)); rug(L, ['persB', 'persR', 'persG'][kind ? 1 : (x < 900 ? 0 : 2)], x, 1040, H90, 150, 236); shadeChand(L, x, 1040, 300, HH);
     if (!kind) stool(L, x, 866, K.taupe);
   }
   L.at(940, 940, 0, () => { _books(L, 78, 0, 102, 2, 0.1); });
@@ -623,27 +692,33 @@ function furnishG(L) {
   // ---- the safe side: one continuous fluted walnut wall; the lobby door is a flush panel in it, opened from a keypad
   L.tx('flute', 397.6, 1000, 0, 255, 3.2, 444); L.r(396, 778, 400, 1222, 255, 258, K.brass, 'metal');
   L.r(376, 778, 394, 898, 0, 210, K.walnut); keypad(L, 399.2, 912, -H90);
-  for (const y of [935, 1035, 1135, 1200]) sconce(L, 400.5, y, -H90, 215);
+  for (const y of [908, 1062, 1212]) sconce(L, 400.5, y, -H90, 215);
+  // above the panelling: house wallpaper and a salon hang of gilt-framed paintings; below it two cabinets of curiosities
+  L.tx('nilaya', 397.2, 1000, 258, 470, 2.4, 444); L.r(396, 778, 400.4, 1222, 470, 474, K.brass, 'metal');
+  salon(L, 398.4, 1000, -H90, [[-178, 285, 62, 78, 'p0'], [-178, 380, 62, 50, 'art1'], [-100, 300, 70, 88, 'p3'], [-100, 402, 70, 44, 'p4'], [-14, 276, 80, 100, 'p1'], [-14, 390, 80, 56, 'art4'], [70, 290, 64, 80, 'p2'], [70, 384, 64, 62, 'p5'], [146, 280, 62, 50, 'art2'], [146, 344, 62, 78, 'p4'], [146, 434, 62, 28, 'art0'], [198, 300, 30, 38, 'p5']]);
+  curio(L, 400, 987, -H90); curio(L, 400, 1137, -H90);
   // ---- concierge and billing desk on the entrance axis: low and curved, so the eye runs past it to the atelier and the logo
-  L.at(948, 1232, 0, () => { L.tx('deskmark', 0, 33.6, 30, 84, 108, 1); _monitor(L, -52, -14, 104, PI); _blossoms(L, 70, 4, 104, 0.7); _bowl(L, 20, 6, 104); });
-  counter(L, 948, 1232, 0, 240, 64, 104, false); barrel(L, 900, 1170, 0, K.taupe); barrel(L, 996, 1170, 0, K.taupe);
+  L.at(948, 1232, 0, () => { L.tx('deskmark', 0, 33.6, 30, 84, 108, 1); _monitor(L, -52, -14, 104, PI); _blossoms(L, 70, 4, 104, 0.7); _canton(L, 24, 4, 104, 0.8); _tlamp(L, -92, 0, 104); });
+  counter(L, 948, 1232, 0, 240, 64, 104, false); barrel(L, 900, 1170, 0, K.oxblood); barrel(L, 996, 1170, 0, K.oxblood); urn(L, 792, 1385); urn(L, 1104, 1385);
   pendants(L, 948, 1232, HH, [330, 300, 350, 285, 320]);
   // ---- two round consultation tables, each with three club chairs
-  drumTable(L, 610, 1140); drumTable(L, 620, 1430, [K.teal, K.rose, K.teal]); disc(L, 'rugG', 610, 1140, 135); disc(L, 'rugR', 620, 1430, 135);
-  chandelier(L, 615, 1285, 340, 56, HH);
+  drumTable(L, 610, 1140, [K.emerald, K.oxblood, K.emerald]); drumTable(L, 620, 1430, [K.ink, K.rose, K.ink]);
+  rug(L, 'persG', 640, 1262, 0.5, 170, 240, 2.0); rug(L, 'persR', 610, 1140, 0.08, 250, 320, 2.9); rug(L, 'persB', 620, 1430, -0.1, 240, 310, 2.9);
+  shadeChand(L, 610, 1140, 305, HH, 8, 42); shadeChand(L, 620, 1430, 305, HH, 8, 42);
   // ---- hero island under the halo chandelier
   disc(L, 'trav', 1235, 1275, 150, 1.9); L.at(1235, 1275, 0, () => L.tor(0, 0, 2.2, 150, 1.4, K.brass, { m: 'metal', seg: 48 }));
   island(L, 1235, 1275, 96); chandelier(L, 1235, 1275, 350, 78, HH); chandelier(L, 1235, 1275, 395, 46, HH);
   // ---- private viewing salon behind a curved slatted screen (staff reach it from the counter side)
-  slatArc(L, 1640, 1010, 190, 1.4, 3.5); disc(L, 'rugR', 1640, 1010, 150);
-  drumTable(L, 1640, 1010, [K.teal, K.olive, K.olive, K.teal]); vitrine(L, 1500, 778, 0, ['cream', 'taupe'], 104);
+  slatArc(L, 1640, 1010, 190, 1.4, 3.5); rug(L, 'persR', 1640, 1010, 0.3, 240, 310);
+  L.tx('nilaya', 1798.6, 1060, 0, 430, 2.4, 286); L.r(1795.6, 917, 1800, 1203, 430, 434, K.brass, 'metal');
+  salon(L, 1797.4, 1060, H90, [[112, 240, 46, 58, 'p2'], [112, 318, 46, 58, 'p0'], [0, 232, 76, 96, 'p3'], [0, 344, 76, 50, 'art3'], [-104, 240, 50, 64, 'p1'], [-104, 322, 50, 64, 'p5']]);
+  drumTable(L, 1640, 1010, [K.emerald, K.oxblood, K.oxblood, K.emerald]); vitrine(L, 1500, 778, 0, ['cream', 'taupe'], 104);
   mirror(L, 1796, 1010, H90, 70, 190, 20, false); L.at(1770, 1130, 0, () => { L.cy(0, 0, 0, 78, 5, K.brass, { m: 'metal', seg: 8 }); L.cy(0, 0, 78, 81, 24, K.stone, { seg: 20 }); _vase(L, 0, 0, 81, 0.8, K.ivory); });
   pendants(L, 1640, 1010, HH, [300, 275, 320]); sconce(L, 1796, 930, H90, 200); sconce(L, 1796, 1090, H90, 200);
   // ---- small client lounge by the window, under the "making of a jewel" gallery on a panelled wall
   L.tx('teal', 1798.4, 1355, 0, 340, 3, 300); L.r(1795, 1205, 1800, 1505, 340, 344, K.brass, 'metal'); L.r(1795, 1205, 1800, 1505, 0, 10, K.walnut);
   for (const [y, z, r] of [[1262, 215, 26], [1330, 150, 17], [1352, 262, 20], [1428, 200, 30], [1470, 285, 14], [1290, 290, 12]]) plate(L, 1796.4, y, H90, z, r);
-  ['art1', 'art4', 'art2'].forEach((n, i) => art(L, 400.5, 985 + i * 100, -H90, n, 58, 72, 172));
-  disc(L, 'rugG', 1690, 1400, 105); barrel(L, 1742, 1352, H90 - 0.35, K.rust); barrel(L, 1742, 1452, H90 + 0.35, K.rust);
+  rug(L, 'persG', 1680, 1400, 0.05, 200, 250); barrel(L, 1742, 1352, H90 - 0.35, K.oxblood); barrel(L, 1742, 1452, H90 + 0.35, K.oxblood);
   L.at(1665, 1415, 0, () => { L.cy(0, 0, 0, 36, 20, K.stone, { r2: 24, seg: 20 }); L.cy(0, 0, 36, 39, 30, K.walnut, { seg: 24 }); _books(L, -8, 6, 39, 2); _blossoms(L, 10, -8, 39, 0.55); });
   lantern(L, 1650, 1330, 300, HH); lantern(L, 1700, 1420, 250, HH, 0.8); lantern(L, 1640, 1470, 330, HH, 0.9);
   pedestal(L, 1762, 1232, 'floral', 'neck'); plant(L, 1768, 1500, 110, K.char); plant(L, 432, 1650, 140, K.char); plant(L, 1750, 1655, 120, K.char);
@@ -1207,7 +1282,7 @@ const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.targe
 const VIEWS = [
   ['Entrance', G, [948, 1470, 160], [948, 1150, 125]], ['Showroom', G, [455, 1590, 175], [1250, 1050, 95]],
   ['Atelier bar', G, [1090, 1180, 160], [860, 840, 110]], ['Private salon', G, [1730, 1215, 160], [1560, 930, 95]],
-  ['Teal wall', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
+  ['Gallery wall', G, [790, 1265, 170], [420, 1040, 160]], ['Teal wall', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
   ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
   ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
   ['Filing', S2, [540, 1185, 175], [900, 850, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
