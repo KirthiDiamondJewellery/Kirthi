@@ -615,9 +615,9 @@ function furnishG(L) {
   panels(L, 'x', 1800, 1215, 1505, -1, 330);
   ['art0', 'art2', 'art3'].forEach((n, i) => art(L, 1794.5, 1262 + i * 98, H90, n, 62, 78, 176));
   ['art1', 'art4'].forEach((n, i) => art(L, 400.5, 1018 + i * 115, -H90, n, 62, 78, 172));
-  disc(L, 'rug', 1690, 1400, 118); sofaCurved(L, 1748, 1400, H90, 150, K.ivory); barrel(L, 1608, 1352, -H90 - 0.5, K.taupe);
+  disc(L, 'rug', 1690, 1400, 105); barrel(L, 1742, 1352, H90 - 0.35, K.ivory); barrel(L, 1742, 1452, H90 + 0.35, K.ivory);
   L.at(1665, 1415, 0, () => { L.cy(0, 0, 0, 36, 20, K.stone, { r2: 24, seg: 20 }); L.cy(0, 0, 36, 39, 30, K.walnut, { seg: 24 }); _books(L, -8, 6, 39, 2); _bowl(L, 10, -8, 39); });
-  sideTable(L, 1768, 1300); plant(L, 1768, 1492, 120); plant(L, 1770, 1240, 150); plant(L, 432, 1650, 140); plant(L, 1750, 1655, 120);
+  plant(L, 1768, 1500, 110); plant(L, 1770, 1240, 150); plant(L, 432, 1650, 140); plant(L, 1750, 1655, 120);
   // ---- shop windows: jewellery on mannequins and slender column cases, set back from the glass
   for (const [x, st, k] of [[1320, 'char', 'muse'], [1440, 'cream', 'neck'], [1560, 'taupe', 'neck']]) pedestal(L, x, 1605, st, k);
   L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.stone, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
@@ -941,7 +941,7 @@ const G = new Level('G', 'GROUND FLOOR  ±0.00', 0, 'Walls 2.55 m at the rear, 5
   G.label(950, 1740, 'Main entrance', 'steps 5.08 m wide', 30); G.label(1956, 1585, 'Escape stair', area(190), 60);
   G.label(155, 380, 'Main stair', null, 240);
   G.label(948, 1232, 'Concierge · billing', null, 150); G.label(940, 850, 'Atelier bar', 'craftsmen at work · logo above', 290); G.label(1640, 1010, 'Private salon', 'behind the slatted screen', 250);
-  G.label(1690, 1400, 'Client lounge', '“making of a jewel” gallery', 120); G.label(615, 1285, 'Consultation tables', null, 135); G.label(1235, 1275, 'Island display', null, 190); G.label(1440, 1605, 'Window cases', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
+  G.label(1690, 1400, 'Gallery corner', '“making of a jewel” prints · two chairs', 120); G.label(615, 1285, 'Consultation tables', null, 135); G.label(1235, 1275, 'Island display', null, 190); G.label(1440, 1605, 'Window cases', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
   furnishG(G);
   G.finish();
 }
@@ -1177,7 +1177,7 @@ const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.targe
 const VIEWS = [
   ['Entrance', G, [948, 1470, 160], [948, 1150, 125]], ['Showroom', G, [455, 1590, 175], [1250, 1050, 95]],
   ['Atelier bar', G, [1090, 1180, 160], [860, 840, 110]], ['Private salon', G, [1730, 1215, 160], [1560, 930, 95]],
-  ['Client lounge', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
+  ['Gallery corner', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
   ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
   ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
   ['Filing', S2, [540, 1185, 175], [900, 850, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
