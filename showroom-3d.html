@@ -591,6 +591,44 @@ defTex('floralp', 0, mkTex(512, 832, (c, w, h) => { c.fillStyle = '#f1e7d2'; c.f
 function lantern(L, x, y, z, top, sc = 1) { L.at(x, y, 0, () => { L.cy(0, 0, z + 30 * sc, top, 0.5, K.char, { seg: 5 }); L.sp(0, 0, z, 17 * sc, C('#ffc27a'), { m: 'glow', s: [1, 1, 1.5], seg: 14 }); for (const k of [-18, 0, 18]) L.tor(0, 0, z + k * sc, (17 - Math.abs(k) * 0.28) * sc, 0.8, K.bronze, { seg: 20 }); L.cy(0, 0, z + 24 * sc, z + 30 * sc, 6 * sc, K.bronze, { seg: 10 }); L.bulb(0, 0, z, 120); }); }
 function plate(L, x, y, rot, z, r, col = K.brass) { L.at(x, y, rot, () => { L.sp(0, 1.5, z, r, col, { m: 'metal', s: [1, 0.1, 1], seg: 20 }); L.tor(0, 2.4, z, r * 0.62, 0.9, col, { m: 'metal', tilt: H90, seg: 24 }); }); }
 function statue(L, x, y, rot = 0) { L.at(x, y, rot, () => { L.b(0, 0, 0, 6, 44, 44, K.char); L.tx('trav', 0, 0, 6, 112, 38, 38); L.b(0, 0, 112, 115, 42, 42, K.brass, { m: 'metal' }); _bust(L, 0, 0, 115, 'cream', 1.9, 'muse'); L.bulb(0, 8, 150, 70); }); }
+/* ---------- showroom restart: its own small set of pieces ---------- */
+const ESP = C('#2e1c13'), ESP2 = C('#3d271b'), RUBY = C('#5a1a27'), SILK = C('#efe5d0');
+defTex('esp', 150, mkTex(512, 512, (c, w, h) => { c.fillStyle = '#33201a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 520; i++) { c.strokeStyle = pick(['rgba(84,54,36,.35)', 'rgba(24,12,8,.35)', 'rgba(110,72,46,.18)']); c.lineWidth = 0.6 + rnd() * 1.6; const x = rnd() * w; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + rnd() * 10 - 5, h * .3, x + rnd() * 10 - 5, h * .7, x, h); c.stroke(); }
+  for (const x of [0, 256]) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, 0, 3, h); c.fillStyle = 'rgba(160,110,70,.25)'; c.fillRect(x + 3, 0, 1.5, h); } }), { rough: 0.5, env: 0.55 });
+defTex('shade', 0, mkTex(128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(40,24,12,.55)'); g.addColorStop(.55, 'rgba(40,24,12,.3)'); g.addColorStop(1, 'rgba(40,24,12,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }, false), { rough: 1, env: 0, extra: { transparent: true, depthWrite: false } });
+const _pt = (x, y, rot, lx, ly) => [x + lx * Math.cos(rot) - ly * Math.sin(rot), y + lx * Math.sin(rot) + ly * Math.cos(rot)];
+function shade(L, x, y, w, d, rot = 0) { L.at(x, y, rot, () => L.tx('shade', 0, 0, 2.5, 2.56, w, d)); }
+// dining-height armchair on slim legs: reads as furniture, not a tub
+function seat(L, x, y, rot, col = RUBY) { shade(L, x, y, 78, 78); L.at(x, y, rot, () => {
+  for (const [lx, ly] of [[-17, -15], [17, -15], [-18, 17], [18, 17]]) { L.cy(lx, ly, 4, 43, 1.9, ESP, { r2: 2.4, seg: 6 }); L.cy(lx, ly, 0, 4, 1.7, K.brass, { m: 'metal', seg: 6 }); }
+  L.cy(0, 1, 41, 44, 24, ESP, { seg: 22, s: [1, 0.95] }); L.cy(0, 1, 44, 51, 23.5, col, { seg: 22, s: [1, 0.95], r2: 22 });
+  L.lathe(0, 1, 0, [[21.5, 46], [25.5, 46], [27, 78], [25.5, 81], [23.5, 79], [21.5, 46]], col, { seg: 16, phi: [PI * 0.5, PI] }); }); }
+function perch(L, x, y) { L.at(x, y, 0, () => { L.cy(0, 0, 0, 2, 15, K.brass, { m: 'metal', seg: 16 }); L.cy(0, 0, 2, 56, 1.8, K.brass, { m: 'metal', seg: 6 }); L.cy(0, 0, 56, 63, 16, ESP2, { seg: 18, r2: 15 }); }); }
+function _tray(L, lx, ly, z, kind) { L.b(lx, ly, z, z + 1.4, 20, 14, SILK); if (kind === 0) for (const dx of [-5, 0, 5]) L.tor(lx + dx, ly, z + 2.6, 1.6, 0.45, K.gold, { m: 'metal', seg: 10, tilt: H90 * 0.8 });
+  else if (kind === 1) { L.tor(lx, ly, z + 1.9, 5.2, 0.5, K.gold, { m: 'metal', seg: 16 }); L.sp(lx, ly + 5.2, z + 2, 1, K.ruby, { m: 'metal', seg: 6 }); } else _bust(L, lx, ly, z + 1.4, 'char', 0.42); }
+function _vit(L, w, d, z, h = 13) { L.b(0, 0, z, z + 1, w, d, K.pad); L.b(0, 0, z + 1, z + h, w, d, C('#eef4f2'), { m: 'glass' }); for (const s of [-1, 1]) { L.b(0, s * d / 2, z + h, z + h + 1, w + 1, 1, K.brass, { m: 'metal' }); L.b(s * w / 2, 0, z + h, z + h + 1, 1, d + 1, K.brass, { m: 'metal' }); }
+  const n = Math.max(2, Math.floor(w / 30)); for (let i = 0; i < n; i++) _tray(L, -w / 2 + (i + .5) * w / n, 0, z + 1, i % 3); }
+// sit-down viewing desk: staff on the -y side, two clients on +y
+function viewDesk(L, x, y, rot, w = 150, d = 72) { shade(L, x, y, w + 60, d + 60, rot); L.at(x, y, rot, () => {
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { L.b(sx * (w / 2 - 5), sy * (d / 2 - 5), 5, 70, 4.5, 4.5, ESP); L.b(sx * (w / 2 - 5), sy * (d / 2 - 5), 0, 5, 3.6, 3.6, K.brass, { m: 'metal' }); }
+  L.b(0, 0, 64, 72, w - 6, d - 6, ESP); L.b(0, 0, 72, 75, w, d, ESP2, { top: C('#4a3024') }); L.b(0, 0, 62.5, 64, w - 4, d - 4, K.brass, { m: 'metal' }); _vit(L, w - 44, d - 34, 75, 11); L.bulb(0, 0, 96, 0); });
+  seat(L, ..._pt(x, y, rot, -34, d / 2 + 36), rot + PI); seat(L, ..._pt(x, y, rot, 34, d / 2 + 36), rot + PI); perch(L, ..._pt(x, y, rot, 0, -d / 2 - 28)); }
+// long service counter: espresso body on a recessed brass plinth, stone top with a glazed display strip
+function bar(L, x, y, rot, w = 240, d = 62, n = 2) { shade(L, x, y, w + 50, d + 60, rot); L.at(x, y, rot, () => { L.b(0, 0, 0, 6, w - 8, d - 8, K.brass, { m: 'metal' }); L.tx('esp', 0, 0, 6, 84, w, d); L.b(0, d / 2 + 0.4, 6, 8, w, 1, K.glowW, { m: 'glow' });
+  L.b(0, 0, 84, 88, w + 6, d + 6, K.stone); _vit(L, w - 30, d - 26, 88, 12); L.bulb(0, 0, 110, 0); });
+  for (let i = 0; i < n; i++) seat(L, ..._pt(x, y, rot, -w / 2 + (i + .5) * w / n, d / 2 + 40), rot + PI); }
+// full-height wall case: the architecture of the room, not an object in it
+function wallCase(L, x, y, rot, w = 118, h = 255, d = 38) { L.at(x, y, rot, () => { const D = d / 2;
+  L.tx('esp', 0, D, 0, 86, w, d); L.b(0, D, 86, 88.5, w + 1, d + 1, K.brass, { m: 'metal' }); for (const s of [-1, 1]) { L.b(s * w / 4, d + 0.3, 20, 76, w / 2 - 8, 0.6, ESP2); L.b(s * 5, d + 1, 44, 54, 1, 1, K.brass, { m: 'metal' }); }
+  L.b(0, 2, 88.5, h - 16, w - 8, 2.4, SILK); for (const s of [-1, 1]) L.b(s * (w / 2 - 2.5), D, 88.5, h, 5, d, ESP); L.tx('esp', 0, D, h - 16, h, w, d); L.b(0, D, h, h + 2, w + 2, d + 2, ESP); L.b(0, d + 0.6, h - 1, h + 1, w + 2, 1, K.brass, { m: 'metal' });
+  L.b(0, D, h - 17.4, h - 16, w - 12, d - 10, K.glowW, { m: 'glow' }); for (const s of [-1, 1]) L.b(s * (w / 2 - 6), 4.6, 92, h - 20, 1.4, 1.4, K.glowW, { m: 'glow' });
+  L.b(0, d - 1, 88.5, h - 16, w - 10, 0.6, C('#eef4f2'), { m: 'glass' }); for (const z of [142, 192]) L.b(0, D + 1, z, z + 1, w - 12, d - 10, C('#eef4f2'), { m: 'glass' });
+  _bust(L, -w / 5, D + 2, 88.5, 'char', 1); _bust(L, w / 5, D + 2, 88.5, 'cream', 0.8); _bust(L, 0, D + 2, 143, 'char', 0.85); _bust(L, -w / 4.4, D + 2, 193, 'cream', 0.62); _bust(L, w / 4.4, D + 2, 193, 'char', 0.62); L.bulb(0, d + 6, 215, 0); }); }
+// centrepiece: three glass columns of different heights on one round stone plinth
+function hero(L, x, y) { shade(L, x, y, 300, 300); L.at(x, y, 0, () => { L.cy(0, 0, 0, 3, 96, K.brass, { m: 'metal', seg: 48 }); L.cy(0, 0, 3, 20, 92, K.stone, { seg: 48 }); L.cy(0, 0, 20, 21.2, 86, K.glowW, { m: 'glow', seg: 48 });
+  [[0, -26, 84, 1.2], [-40, 22, 68, 1.05], [40, 22, 54, 1.05]].forEach(([lx, ly, hh, sc]) => { L.tx('esp', lx, ly, 20, hh, 34, 34); L.b(lx, ly, hh, hh + 2, 36, 36, K.brass, { m: 'metal' }); L.b(lx, ly, hh + 2, hh + 60, 32, 32, C('#eef4f2'), { m: 'glass' }); L.b(lx, ly, hh + 60, hh + 62.5, 36, 36, K.brass, { m: 'metal' }); L.b(lx, ly, hh + 58.6, hh + 60, 26, 26, K.glowW, { m: 'glow' }); _bust(L, lx, ly, hh + 2, 'cream', sc); }); L.bulb(0, 0, 150, 300); }); }
+function wainscot(L, x0, y0, x1, y1, h = 255, face = 1) { const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0); L.tx('esp', (x0 + x1) / 2, (y0 + y1) / 2, 0, h, Math.max(dx, 3), Math.max(dy, 3)); L.r(Math.min(x0, x1) - (dx < dy ? 1 : 0), Math.min(y0, y1) - (dx < dy ? 0 : 1), Math.max(x0, x1) + (dx < dy ? 1 : 0), Math.max(y0, y1) + (dx < dy ? 0 : 1), h, h + 3, K.brass, 'metal');
+  L.r(Math.min(x0, x1) - (dx < dy ? .5 : 0), Math.min(y0, y1) - (dx < dy ? 0 : .5), Math.max(x0, x1) + (dx < dy ? .5 : 0), Math.max(y0, y1) + (dx < dy ? 0 : .5), h + 3, h + 5, K.glowW, 'glow'); }
 
 /* ================================================================== */
 /*  Furnishing, floor by floor (nothing here changes walls or rooms)  */
@@ -603,46 +641,36 @@ function furnishB(L) {
 function furnishG(L) {
   const HH = 510;
   L.maxLamps = 7;
-  const ACC = C('#27463d');                                   // the single accent: deep bottle green
-  L.flt('oak', [[396, 905], [1385, 905], [1385, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
-  L.flt('chevron', [396, 778, 1385, 905]); L.r(396, 903, 1385, 907, 1.8, 2.6, K.brass, 'metal');
-  L.flt('trav', [828, 1418, 1068, 1570], 2.0);
-  // ---- rear wall: four stone niches with green velvet backs, the mark on fluted walnut at the end of the entrance axis
-  for (const x of [600, 712, 1300, 1500]) vitrine(L, x, 778, 0, ['cream', 'char'], 104, 225, 34, ACC);
-  L.tx('flute', 940, 780, 0, 255, 300, 4); L.b(940, 782, 255, 258, 304, 8, K.brass, { m: 'metal' });
-  L.at(940, 782.4, 0, () => { L.b(0, 0.4, 148, 248, 204, 1.6, K.brass, { m: 'metal' }); L.tx('logo', 0, 1.4, 151, 245, 198, 1); L.b(0, 1, 143, 145, 180, 1.6, K.glowW, { m: 'glow' }); L.bulb(0, 20, 200, 0); });
-  credenza(L, 940, 784, 0, 260, 40, 84, K.walnut);
-  // ---- three service counters: staff behind on the herringbone, two clients seated at each
-  for (const x of [670, 940, 1250]) { counter(L, x, 940, 0, 220, 66); for (const dx of [-52, 52]) barrel(L, x + dx, 1016, PI, K.boucle); }
-  gate(L, 786, 822, 940); gate(L, 1058, 1136, 940); gate(L, 1364, 1385, 940);
-  L.tx('flute', 1385, 876, 0, 215, 6, 196); L.r(1381, 778, 1389, 974, 215, 218, K.brass, 'metal');
-  // ---- the safe side: one continuous fluted walnut wall; the lobby door is a flush panel in it, opened from a keypad
-  L.tx('flute', 397.6, 1000, 0, 255, 3.2, 444); L.r(396, 778, 400, 1222, 255, 258, K.brass, 'metal');
-  L.r(376, 778, 394, 898, 0, 210, K.walnut); keypad(L, 399.2, 912, -H90);
-  for (const y of [960, 1180]) sconce(L, 400.5, y, -H90, 215);
-  art(L, 400.5, 1070, -H90, 'art1', 62, 78, 150);
-  // ---- concierge and billing desk on the entrance axis
-  L.at(948, 1232, 0, () => { L.tx('deskmark', 0, 33.6, 30, 84, 108, 1); _monitor(L, -86, -12, 104, PI + 0.35); _blossoms(L, 84, 4, 104, 0.7); });
-  counter(L, 948, 1232, 0, 240, 64, 104, false); pendants(L, 948, 1232, HH, [330, 300, 350]);
-  // ---- one consultation table on the left, the hero island on the right
-  disc(L, 'rug', 615, 1300, 150); drumTable(L, 615, 1300, [ACC, ACC, ACC]); chandelier(L, 615, 1300, 340, 56, HH);
-  disc(L, 'trav', 1235, 1275, 150, 1.9); L.at(1235, 1275, 0, () => L.tor(0, 0, 2.2, 150, 1.4, K.brass, { m: 'metal', seg: 48 }));
-  island(L, 1235, 1275, 96); chandelier(L, 1235, 1275, 350, 78, HH);
-  // ---- private viewing salon behind a curved slatted screen
-  slatArc(L, 1640, 1010, 190, 1.4, 3.5); disc(L, 'rug', 1640, 1010, 140); drumTable(L, 1640, 1010, [ACC, ACC, ACC]);
-  mirror(L, 1796, 1010, H90, 70, 190, 20, false); sconce(L, 1796, 930, H90, 200); sconce(L, 1796, 1090, H90, 200); pendants(L, 1640, 1010, HH, [300, 275, 320]);
-  // ---- display wall by the window: fluted walnut with three lit column cases, nothing else
-  L.tx('flute', 1798.4, 1355, 0, 255, 3, 300); L.r(1795, 1205, 1800, 1505, 255, 258, K.brass, 'metal');
-  for (const [y, k] of [[1265, 'neck'], [1355, 'muse'], [1445, 'neck']]) pedestal(L, 1765, y, 'cream', k);
-  plant(L, 432, 1650, 140, K.char); plant(L, 1750, 1655, 120, K.char);
-  // ---- shop windows
+  // ================= SHOWROOM (restart) =================
+  // floor: light oak, a stone promenade from the door to the mark, herringbone only behind the service counters
+  L.flt('oak', [[396, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
+  L.flt('trav', [828, 1418, 1068, 1570], 2.0); L.flt('trav', [858, 850, 1038, 1408], 2.0); for (const x of [856, 1038]) L.r(x, 850, x + 2, 1408, 1.6, 2.3, K.brass, 'metal');
+  // rear wall: the mark on dark panelling at the end of the promenade, full-height wall cases to either side
+  wainscot(L, 800, 780, 1096, 783); L.at(948, 783.4, 0, () => { L.b(0, 0.4, 138, 248, 214, 1.6, K.brass, { m: 'metal' }); L.tx('logo', 0, 1.4, 141, 245, 208, 1); L.bulb(0, 20, 180, 0); });
+  L.at(948, 800, 0, () => { L.b(0, 0, 0, 5, 200, 30, K.brass, { m: 'metal' }); L.tx('esp', 0, 0, 5, 78, 208, 34); L.b(0, 0, 78, 81, 212, 38, K.stone); _blossoms(L, -70, 0, 81, 0.9); _books(L, 60, 0, 81, 2, 0.1); });
+  for (const x of [614, 736]) wallCase(L, x, 778, 0); for (const x of [1276, 1398, 1520]) wallCase(L, x, 778, 0);
+  // service counters in front of the wall cases; staff work between counter and case
+  bar(L, 675, 925, 0, 250, 62, 2); bar(L, 1398, 925, 0, 360, 62, 3); perch(L, 675, 868); perch(L, 1330, 868); perch(L, 1470, 868);
+  // safe side: dark panelling with the lobby door flush in it, three prints on the making of a jewel
+  wainscot(L, 396.5, 778, 399.5, 1222); L.r(376, 778, 394, 898, 0, 210, ESP); keypad(L, 400.2, 912, -H90);
+  ['art1', 'art4', 'art2'].forEach((n, i) => art(L, 400.6, 980 + i * 92, -H90, n, 54, 68, 118));
+  // welcome and billing desk just inside the door on the left, facing the promenade
+  L.at(700, 1330, -H90, () => { L.b(0, 0, 0, 6, 192, 54, K.brass, { m: 'metal' }); L.tx('esp', 0, 0, 6, 100, 200, 62); L.b(0, 0, 100, 104, 206, 68, K.stone); L.tx('deskmark', 0, 31.6, 26, 86, 110, 1); _monitor(L, -60, -12, 104, PI); _blossoms(L, 70, 0, 104, 0.7); L.bulb(0, 0, 130, 0); });
+  shade(L, 700, 1330, 120, 250); perch(L, 650, 1330); pendants(L, 700, 1330, HH, [330, 300, 350]);
+  // centrepiece on the promenade
+  hero(L, 948, 1150); chandelier(L, 948, 1150, 360, 84, HH); chandelier(L, 948, 1150, 408, 52, HH);
+  // sit-down viewing desks: one on the left, two on the right, each on its own rug
+  for (const [x, y] of [[560, 1170], [1250, 1260], [1530, 1260]]) { runner(L, x - 120, y - 75, x + 120, y + 105); viewDesk(L, x, y, 0); pendants(L, x, y, HH, [300, 275]); }
+  // south wall: a run of wall cases up to the escape door
+  for (const y of [1000, 1122, 1244, 1366]) wallCase(L, 1800, y, H90);
+  // shop windows: jewellery on forms and column cases, set back from the glass
   for (const x of [1340, 1500, 1660]) pedestal(L, x, 1605, 'char', 'neck');
   L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.stone, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
   L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'cream')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'taupe')); L.Z = 0;
-  // ---- lighting
-  track(L, 570, 985, 1370, 985, 330, 10); track(L, 1262, 1610, 1680, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3); track(L, 1740, 1240, 1740, 1470, 330, 4);
-  for (const [x0, x1, y] of [[570, 1370, 985], [1262, 1680, 1610], [450, 640, 1600]]) for (const x of [x0 + 20, x1 - 20]) L.at(x, y, 0, () => L.cy(0, 0, 333, HH, 0.6, K.char, { seg: 5 }));
-  L.light(940, 950, 280, 1.2, 13); L.light(948, 1280, 300, 1.1, 9); L.light(615, 1300, 320, 1, 9); L.light(1235, 1275, 330, 1.2, 10); L.light(1640, 1010, 260, 1.05, 8); L.light(1700, 1380, 250, 1, 8);
+  plant(L, 432, 1650, 150, K.char); plant(L, 1755, 1470, 130, K.char);
+  // lighting: track spots over counters and cases, pendants over every desk, one chandelier
+  track(L, 560, 985, 800, 985, 330, 4); track(L, 1220, 985, 1580, 985, 330, 6); track(L, 1735, 960, 1735, 1410, 330, 6); track(L, 1262, 1610, 1680, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
+  L.light(948, 1150, 320, 1.3, 12); L.light(675, 960, 280, 1, 9); L.light(1398, 960, 280, 1.1, 10); L.light(700, 1330, 300, 0.9, 8); L.light(1390, 1260, 280, 1.1, 10); L.light(1700, 1180, 260, 0.9, 8); L.light(560, 1170, 270, 0.9, 8);
   // ---- bridal parlour (raised 15 cm): sage botanical wall, extra showcases, loveseat, mirror in the corner
   L.Z = 15;
   L.flt('chevron', [23, 1222, 390, 1643], 0.8); runner(L, 120, 1310, 340, 1560, 1.6); sideTable(L, 62, 1325); sconce(L, 368, 1612, H90, 190); plant(L, 350, 1622, 120, K.stone);
@@ -1193,9 +1221,9 @@ addEventListener('resize', () => { dirty = 3; camera.aspect = innerWidth / inner
 // ---- views: from above first, then eye-level views inside the rooms ----
 const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.target.x / 100, (h + L.target.y) / 100, y / 100 + root.position.z + L.target.z / 100);
 const VIEWS = [
-  ['Entrance', G, [948, 1470, 160], [948, 1150, 125]], ['Showroom', G, [455, 1590, 175], [1250, 1050, 95]],
-  ['Counters', G, [1090, 1180, 160], [860, 840, 110]], ['Private salon', G, [1730, 1215, 160], [1560, 930, 95]],
-  ['Display wall', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
+  ['Entrance', G, [948, 1395, 165], [948, 1000, 130]], ['Showroom', G, [1130, 1560, 185], [1500, 1000, 100]],
+  ['Counters', G, [1120, 1130, 160], [1420, 860, 105]], ['Viewing desks', G, [1150, 1420, 150], [1480, 1180, 85]],
+  ['Welcome desk', G, [905, 1385, 160], [640, 1280, 95]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
   ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
   ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
   ['Filing', S2, [540, 1185, 175], [900, 850, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
