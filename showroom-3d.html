@@ -20,12 +20,6 @@
   #hint { position: fixed; bottom: 12px; left: 12px; background: rgba(29,37,48,.82); color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 12px; }
   #err { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; font-size: 15px; }
 </style>
-<script type="importmap">
-{ "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
-</script>
 </head>
 <body>
 <div id="ui">
@@ -49,9 +43,71 @@
 <div id="err"></div>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+// ---------- load three.js from a CDN (tries several in turn) ----------
+const fail = msg => { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = msg; };
+const CDNS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.min.js',
+  'https://esm.sh/three@0.160.0'
+];
+let THREE = null;
+for (const url of CDNS) { try { THREE = await import(url); if (THREE && THREE.WebGLRenderer) break; THREE = null; } catch (e) { THREE = null; } }
+if (!THREE) { fail('The 3D library (three.js) could not be loaded from any CDN. Open this file in a normal browser tab (Chrome, Edge, Safari or Firefox) with an internet connection.'); throw new Error('three.js not loaded'); }
+addEventListener('error', e => fail('Something went wrong while drawing the model: ' + e.message));
+
+// joins many small geometries into one mesh
+function mergeGeometries(list) {
+  const names = ['position', 'normal', 'color'], out = new THREE.BufferGeometry();
+  const total = list.reduce((n, g) => n + g.attributes.position.count, 0);
+  for (const nm of names) {
+    const arr = new Float32Array(total * 3); let o = 0;
+    for (const g of list) { arr.set(g.attributes[nm].array, o); o += g.attributes[nm].array.length; }
+    out.setAttribute(nm, new THREE.BufferAttribute(arr, 3));
+  }
+  for (const g of list) g.dispose();
+  return out;
+}
+
+// mouse / touch camera: drag = rotate, wheel or pinch = zoom, right-drag or two fingers = move
+class Orbit {
+  constructor(cam, el) {
+    this.cam = cam; this.el = el; this.target = new THREE.Vector3(); this.min = 3; this.max = 260; this.maxPolar = Math.PI * 0.495;
+    const pts = new Map(); let pinch = 0, mid = null;
+    el.style.touchAction = 'none';
+    el.addEventListener('contextmenu', e => e.preventDefault());
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, s: e.shiftKey || e.ctrlKey }); pinch = 0; mid = null; });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; mid = null; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (pts.size === 1) { (p.b === 2 || p.b === 1 || p.s) ? this.pan(dx, dy) : this.rotate(dx, dy); }
+      else if (pts.size === 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (pinch) this.zoom(pinch / d); if (mid) this.pan(m.x - mid.x, m.y - mid.y);
+        pinch = d; mid = m;
+      }
+    });
+    el.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.pow(1.0015, e.deltaMode ? e.deltaY * 30 : e.deltaY)); }, { passive: false });
+  }
+  rotate(dx, dy) {
+    const o = this.cam.position.clone().sub(this.target), s = new THREE.Spherical().setFromVector3(o), k = 2 * Math.PI / this.el.clientHeight;
+    s.theta -= dx * k; s.phi = Math.min(this.maxPolar, Math.max(0.02, s.phi - dy * k));
+    this.cam.position.copy(this.target).add(o.setFromSpherical(s));
+  }
+  pan(dx, dy) {
+    const d = this.cam.position.distanceTo(this.target), k = 2 * d * Math.tan(this.cam.fov * Math.PI / 360) / this.el.clientHeight;
+    const x = new THREE.Vector3().setFromMatrixColumn(this.cam.matrix, 0), y = new THREE.Vector3().setFromMatrixColumn(this.cam.matrix, 1);
+    const m = x.multiplyScalar(-dx * k).add(y.multiplyScalar(dy * k));
+    this.cam.position.add(m); this.target.add(m);
+  }
+  zoom(f) {
+    const o = this.cam.position.clone().sub(this.target), d = Math.min(this.max, Math.max(this.min, o.length() * f));
+    this.cam.position.copy(this.target).add(o.setLength(d));
+  }
+  update() { this.cam.lookAt(this.target); }
+}
 
 /* ------------------------------------------------------------------
    All plan coordinates are centimetres, taken from the drawings.
@@ -518,8 +574,7 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9edf1');
 const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 600);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 260;
+const controls = new Orbit(camera, renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b2a6, 1.5));
 const sun = new THREE.DirectionalLight(0xffffff, 2.1); sun.position.set(-40, 90, 55); sun.castShadow = true;
@@ -574,13 +629,13 @@ renderer.setAnimationLoop(() => {
   ground.position.y += (groundY - ground.position.y) * 0.12;
   controls.update(); renderer.render(scene, camera);
 });
-window.__ready = true; window.__view = { camera, controls };
+window.__ready = true; document.getElementById('err').style.display = 'none'; window.__view = { camera, controls };
 </script>
 <script>
-  // shown only if three.js could not be loaded from the CDN
+  // shown if the browser cannot run the model at all
   addEventListener('load', () => setTimeout(() => {
-    if (!window.__ready) { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = 'The 3D library could not be loaded. Please check the internet connection and reload.'; }
-  }, 6000));
+    if (!window.__ready && document.getElementById('err').style.display !== 'flex') { const e = document.getElementById('err'); e.style.display = 'flex'; e.textContent = 'Still loading the 3D library… if nothing appears, open this file in a normal browser tab with an internet connection.'; }
+  }, 9000));
 </script>
 </body>
 </html>
