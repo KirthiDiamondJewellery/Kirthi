@@ -654,6 +654,11 @@ function tulip(L, x, y, a0 = 0, n = 3, col = ROSE) { shade(L, x, y, 150, 150); L
   L.cy(0, 0, 72, 75, 50, PLA, { seg: 36 }); L.cy(0, 0, 75, 76, 30, K.pad, { seg: 28 }); L.cy(0, 0, 76, 87, 30, C('#eef4f2'), { m: 'glass', seg: 28 }); L.tor(0, 0, 87.4, 30.3, 0.8, K.brass, { m: 'metal', seg: 36 }); for (let i = 0; i < 3; i++) _tray(L, Math.sin(i * 2.09) * 14, Math.cos(i * 2.09) * 14, 76, i); L.bulb(0, 0, 100, 0); });
   for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 1.15; seat(L, x + Math.sin(a) * 86, y + Math.cos(a) * 86, PI - a, col, LEG); } perch(L, x - Math.sin(a0) * 76, y - Math.cos(a0) * 76); }
 function pill(L, x, y, rot, w = 200, d = 62, h = 104) { shade(L, x, y, w + 50, d + 60, rot); L.at(x, y, rot, () => { const e = w / 2 - d / 2; for (const [z0, z1, g, c, o] of [[0, 6, -4, K.brass, { m: 'metal' }], [6, h - 4, 0, K.trav, {}], [h - 4, h, 4, PLA, {}]]) { L.b(0, 0, z0, z1, e * 2, d + g, c, o); for (const s of [-1, 1]) L.cy(s * e, 0, z0, z1, (d + g) / 2, c, { seg: 28, ...o }); } }); }
+// free-standing jewellery display table: rounded travertine top on oak legs, glazed all the way round
+function showTable(L, x, y, rot = 0, w = 150, d = 64) { shade(L, x, y, w + 46, d + 46, rot); L.at(x, y, rot, () => { const e = w / 2 - d / 2, pillZ = (z0, z1, g, c, o = {}) => { L.b(0, 0, z0, z1, e * 2, d + g, c, o); for (const s of [-1, 1]) L.cy(s * e, 0, z0, z1, (d + g) / 2, c, { seg: 24, ...o }); };
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { L.cy(sx * (e - 2), sy * (d / 2 - 9), 4, 80, 2.2, LEG, { r2: 2.8, seg: 8 }); L.cy(sx * (e - 2), sy * (d / 2 - 9), 0, 4, 2, K.brass, { m: 'metal', seg: 8 }); }
+  L.b(0, 0, 30, 32, e * 2, 2, K.brass, { m: 'metal' }); pillZ(78, 80, -6, K.brass, { m: 'metal' }); pillZ(80, 86, 0, K.trav); pillZ(86, 87, -8, K.pad); pillZ(87, 101, -8, C('#eef4f2'), { m: 'glass' }); for (const s of [-1, 1]) { L.b(0, s * (d - 8) / 2, 100.4, 101.4, e * 2, 1, K.brass, { m: 'metal' }); L.tor(s * e, 0, 100.9, (d - 8) / 2, 0.6, K.brass, { m: 'metal', seg: 28 }); }
+  const n = Math.max(3, Math.round((w - 30) / 26)); for (let i = 0; i < n; i++) _tray(L, -(w - 44) / 2 + i * (w - 44) / (n - 1), (i % 2 ? 5 : -5), 87, (i + (x > 1000 ? 1 : 0)) % 3); L.bulb(0, 0, 112, 0); }); }
 
 /* ================================================================== */
 /*  Furnishing, floor by floor (nothing here changes walls or rooms)  */
@@ -676,20 +681,23 @@ function furnishG(L) {
   // niches modelled into the rear and south walls
   alcoves(L, 678, 778, 0, 2); alcoves(L, 1404, 778, 0, 3, 100, 124); alcoves(L, 1800, 1212, H90, 4);
   // safe side: plain plaster, the lobby door flush in it, three prints on the making of a jewel
-  L.r(376, 778, 394, 898, 0, 210, PLA); keypad(L, 397.2, 912, -H90); ['art1', 'art4', 'art2'].forEach((n, i) => art(L, 397.5, 990 + i * 92, -H90, n, 54, 68, 120));
+  L.r(376, 778, 394, 898, 0, 210, PLA); keypad(L, 397.2, 912, -H90); ['art1', 'art4', 'art2'].forEach((n, i) => art(L, 397.5, 990 + i * 92, -H90, n, 50, 62, 150));
   // welcome and billing desk inside the door on the left
   pill(L, 650, 1400, -H90); L.at(650, 1400, -H90, () => { L.tx('markL', 0, 31.4, 30, 84, 104, 0.8); L.b(0, 31.2, 28, 86, 108, 0.6, K.brass, { m: 'metal' }); _monitor(L, -58, -10, 104, PI); _blossoms(L, 62, 0, 104, 0.7); L.bulb(0, 0, 130, 0); });
   perch(L, 598, 1400); pendants(L, 650, 1400, HH, [330, 300, 350]);
   // round consultation tables
-  for (const [x, y, a] of [[590, 1085, 0.5], [1420, 1110, -0.2], [1560, 1385, -0.6]]) { disc(L, 'rug', x, y, 132, 2.3); tulip(L, x, y, a); pendants(L, x, y, HH, [300, 272, 318]); }
+  for (const [x, y, a] of [[602, 1135, 0.6], [1292, 1170, 0], [1548, 1170, 0]]) { disc(L, 'rug', x, y, 132, 2.3); tulip(L, x, y, a); pendants(L, x, y, HH, [300, 272, 318]); }
+  // jewellery display tables: two in front of the rear niches on each side, one along the safe-side wall, three in a row toward the windows
+  showTable(L, 690, 930, 0, 150, 60); showTable(L, 1290, 962); showTable(L, 1500, 962); showTable(L, 430, 1075, H90, 150, 56);
+  for (const x of [1225, 1405, 1585]) showTable(L, x, 1410);
   // shop windows and greenery
   for (const x of [1340, 1500, 1660]) pedestal(L, x, 1605, 'cream', 'neck');
   L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.stone, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
   L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'cream')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'taupe')); L.Z = 0;
   plant(L, 432, 1650, 150, K.stone); plant(L, 1750, 1655, 130, K.stone);
   // lighting
-  track(L, 560, 880, 800, 880, 340, 4); track(L, 1220, 880, 1590, 880, 340, 6); track(L, 1722, 970, 1722, 1460, 340, 7); track(L, 1262, 1610, 1680, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
-  L.light(948, 1150, 320, 1.3, 12); L.light(678, 900, 290, 1, 9); L.light(1404, 900, 290, 1.1, 10); L.light(650, 1400, 300, 0.9, 8); L.light(1420, 1110, 280, 1, 9); L.light(1690, 1300, 280, 1, 9); L.light(590, 1085, 270, 0.9, 8);
+  track(L, 560, 880, 800, 880, 340, 4); track(L, 1220, 880, 1590, 880, 340, 6); track(L, 1722, 970, 1722, 1460, 340, 7); track(L, 1180, 1410, 1630, 1410, 340, 6); track(L, 1262, 1610, 1680, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
+  L.light(948, 1150, 320, 1.3, 12); L.light(678, 900, 290, 1, 9); L.light(1404, 900, 290, 1.1, 10); L.light(650, 1400, 300, 0.9, 8); L.light(1420, 1170, 280, 1, 10); L.light(1420, 1410, 280, 1, 10); L.light(602, 1135, 270, 0.9, 8);
   // ---- bridal parlour (raised 15 cm): sage botanical wall, extra showcases, loveseat, mirror in the corner
   L.Z = 15;
   L.flt('chevron', [23, 1222, 390, 1643], 0.8); runner(L, 120, 1310, 340, 1560, 1.6); sideTable(L, 62, 1325); sconce(L, 368, 1612, H90, 190); plant(L, 350, 1622, 120, K.stone);
@@ -1241,7 +1249,7 @@ addEventListener('resize', () => { dirty = 3; camera.aspect = innerWidth / inner
 const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.target.x / 100, (h + L.target.y) / 100, y / 100 + root.position.z + L.target.z / 100);
 const VIEWS = [
   ['Entrance', G, [948, 1400, 170], [948, 1000, 135]], ['Showroom', G, [1560, 1600, 190], [1050, 1000, 110]],
-  ['Jewel bar', G, [1190, 1370, 165], [900, 1080, 95]], ['Wall niches', G, [1480, 1230, 160], [1790, 1150, 150]],
+  ['Jewel bar', G, [1190, 1370, 165], [900, 1080, 95]], ['Display tables', G, [1130, 1560, 170], [1500, 1250, 90]], ['Wall niches', G, [1480, 1290, 160], [1790, 1200, 150]],
   ['Welcome desk', G, [905, 1385, 160], [600, 1300, 100]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
   ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
   ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
