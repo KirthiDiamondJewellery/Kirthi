@@ -516,7 +516,7 @@ function counter(L, x, y, rot, w = 220, d = 66, h = 82, glass = true) { const a 
   for (const s of [-1, 1]) { L.cy(s * a, 0, 0, 7, d / 2 - 4, K.char, { seg: 20 }); L.cy(s * a, 0, 7, h - 4, d / 2, K.walnut, { seg: 20 }); L.cy(s * a, 0, h - 4, h, d / 2 + 2, K.stone, { seg: 24 }); }
   L.b(0, 0, h - 4, h, w - d, d + 4, K.stone); L.b(0, d / 2 + 0.4, 9, 11, w - d, 1, K.glowW, { m: 'glow' });
   if (glass) { L.b(0, 0, h, h + 2, w - d - 8, d - 14, K.ivory); L.b(0, 0, h + 2, h + 20, w - d - 4, d - 10, K.white, { m: 'clear' }); for (const s of [-1, 1]) L.b(0, s * (d / 2 - 5.6), h + 19, h + 20.6, w - d - 4, 1.2, K.brass, { m: 'metal' }); L.b(0, -(d / 2 - 9), h + 16, h + 17.2, w - d - 16, 1.6, K.glowC, { m: 'glow' }); _jewels(L, w - d - 26, d - 30, h + 2, Math.round((w - d) / 34)); } }); }
-function vitrine(L, x, y, rot, styles = ['sage', 'cream'], w = 110, h = 225, d = 34, back = K.suede) { L.at(x, y, rot, () => { const ry = 30, H = h - 72;
+function vitrine(L, x, y, rot, styles = ['sage', 'cream'], w = 110, h = 225, d = 34, back) { back ??= K.coral; L.at(x, y, rot, () => { const ry = 30, H = h - 72;
   L.b(0, d / 2, 0, 6, w - 6, d - 4, K.char); L.tx('flute', 0, d / 2, 6, 70, w, d); L.b(0, d / 2, 70, 72, w + 2, d + 2, K.brass, { m: 'metal' });
   L.ex(archShape(w - 6, H - 3, ry - 2), 2, 0, 1.4, 72, back); for (const s of [-1, 1]) L.b(s * (w / 2 - 2), d / 2, 72, h - ry, 4, d, K.stone); L.b(0, d / 2, 72, 74, w - 8, d - 4, K.ivory);
   L.ex(archFrame(w, H, ry, 7), 4, 0, d - 2, 72, K.stone); L.ex(archFrame(w - 12, H - 6, ry - 5, 1.4), 1.2, 0, d + .4, 78, K.brass, { m: 'metal' });
@@ -527,7 +527,7 @@ function pedestal(L, x, y, style = 'char', kind = 'neck') { L.at(x, y, 0, () => 
   L.cy(0, 0, 0, 4, 22, K.brass, { m: 'metal', seg: 22 }); L.cy(0, 0, 4, 100, 15, K.stone, { r2: 20, seg: 22 }); L.cy(0, 0, 100, 102, 22, K.brass, { m: 'metal', seg: 24 });
   L.cy(0, 0, 102, 162, 20.5, K.white, { m: 'clear', seg: 24 }); L.cy(0, 0, 162, 164, 22, K.brass, { m: 'metal', seg: 24 }); L.cy(0, 0, 160.6, 162, 15, K.glowC, { m: 'glow', seg: 18 }); L.bulb(0, 0, 150, 60);
   L.cy(0, 0, 102, 104, 15, K.ivory, { seg: 18 }); _bust(L, 0, 0, 104, style, 1.15, kind); }); }
-function drumTable(L, x, y, cols = [K.ivory, K.ivory, K.taupe]) { L.at(x, y, 0, () => {
+function drumTable(L, x, y, cols) { cols ??= [K.olive, K.rust, K.olive]; L.at(x, y, 0, () => {
   L.cy(0, 0, 0, 4, 30, K.brass, { m: 'metal', seg: 24 }); L.cy(0, 0, 4, 70, 26, K.stone, { r2: 32, seg: 24 }); L.cy(0, 0, 70, 74, 50, K.walnut, { seg: 30 }); L.cy(0, 0, 74, 75.5, 44, K.ivory, { seg: 30 });
   L.cy(0, 0, 75.5, 90, 42, K.white, { m: 'clear', seg: 30 }); L.tor(0, 0, 90, 42, 0.9, K.brass, { m: 'metal', seg: 36 }); L.tor(0, 0, 88, 36, 0.7, K.glowC, { m: 'glow', seg: 30 });
   for (let i = 0; i < 5; i++) { const a = i * 1.257, lx = Math.cos(a) * 24, ly = Math.sin(a) * 24; _bust(L, lx, ly, 75.5, pick(['cream', 'taupe', 'char']), 0.34, ['neck', 'hand', 'muse'][i % 3]); }
@@ -563,6 +563,32 @@ function printerBank(L, x, y, rot, n = 3) { M_(L, x, y, rot, () => { stand(L, n 
 function cncMill(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 0, 80, 80, 66, K.white); L.b(0, 0, 80, 140, 80, 66, K.white, { m: 'clear' }); L.b(0, 0, 140, 146, 82, 68, K.white); L.b(0, 0, 80, 92, 40, 30, K.steel); L.cy(0, 0, 96, 136, 4, K.steel, { seg: 8 }); L.b(-28, 33.4, 40, 60, 18, 0.8, K.screen); }); }
 function cadDesk(L, x, y, rot) { M_(L, x, y, rot, () => { L.b(0, 0, 72, 75, 112, 66, K.oak); for (const s of [-1, 1]) L.b(s * 52, 0, 0, 72, 3, 58, K.char); _monitor(L, -24, -14, 75, 0.12); _monitor(L, 30, -14, 75, -0.12); L.b(0, 10, 75, 76.5, 36, 12, K.char); L.b(40, 16, 75, 76, 16, 20, K.ivory); _ochair(L, 0, 62, PI, K.sageD); }); }
 function stoneTable(L, x, y, rot) { M_(L, x, y, rot, () => { stand(L, 120, 54, 80, K.walnut); L.b(-26, 0, 83, 86, 50, 36, K.glowC, { m: 'glow' }); for (let i = 0; i < 9; i++) L.sp(-42 + (i % 3) * 16, -10 + Math.floor(i / 3) * 10, 87, 1.6, [K.white, K.ruby, K.emerald][i % 3], { m: 'metal', seg: 5 }); L.b(34, 0, 83, 100, 26, 22, K.char); L.b(34, 0, 100, 101, 18, 16, K.steel); _stool(L, 0, 56, K.taupe); }); }
+/* ---------- third pass: colour and features taken from the reference images ---------- */
+Object.assign(K, { coral: C('#b9603f'), olive: C('#70774f'), rust: C('#a4553a'), teal: C('#2c6660'), rose: C('#d59a94'), jade: C('#5d9a86') });
+Object.assign(BUSTCOL, { floral: C('#d7a9a0'), sage: C('#9fb08d'), teal: K.teal, rust: K.rust });
+defTex('teal', 0, mkTex(768, 832, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#12504f'); g.addColorStop(1, '#0c3a3d'); c.fillStyle = g; c.fillRect(0, 0, w, h); mottle(c, w, h, 160, ['#2a7a72', '#0a2f33', '#1f6660'], 40, 150, 0.1);
+  for (let b = 0; b < 9; b++) { const y0 = 230 + b * 68; c.beginPath(); c.moveTo(0, h); c.lineTo(0, y0); for (let x = 0; x <= w; x += 48) c.quadraticCurveTo(x + 24, y0 - 34 - rnd() * 30 + (b % 2) * 20, x + 48, y0 + rnd() * 16 - 8); c.lineTo(w, h); c.closePath(); c.fillStyle = ['rgba(20,96,92,.55)', 'rgba(10,58,62,.6)', 'rgba(36,120,108,.45)'][b % 3]; c.fill(); c.strokeStyle = 'rgba(214,178,96,.5)'; c.lineWidth = 1.4; c.stroke(); }
+  const br = (x, y, a, len, d) => { if (!d || len < 12) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; c.strokeStyle = '#c9a655'; c.lineWidth = d * 1.1; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + x2) / 2 + rnd() * 20 - 10, (y + y2) / 2, x2, y2); c.stroke();
+    for (let k = 0; k < 3; k++) { const t = .3 + k * .3; c.save(); c.translate(x + (x2 - x) * t, y + (y2 - y) * t); c.rotate(a + (k % 2 ? 1 : -1)); c.fillStyle = pick(['#63a892', '#8fc2a6', '#3f8a7a']); c.beginPath(); c.ellipse(15, 0, 15, 5.5, 0, 0, 7); c.fill(); c.restore(); }
+    if (d < 3 && rnd() < .7) { c.fillStyle = pick(['#f0d9c0', '#e79a82', '#f3e6cf']); for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x2 + Math.cos(k * 1.26) * 6, y2 + Math.sin(k * 1.26) * 6, 4.4, 0, 7); c.fill(); } c.fillStyle = '#e0b860'; c.beginPath(); c.arc(x2, y2, 2.6, 0, 7); c.fill(); }
+    br(x2, y2, a - .34 - rnd() * .3, len * .74, d - 1); br(x2, y2, a + .3 + rnd() * .3, len * .7, d - 1); };
+  br(120, h, -H90 + .12, 190, 6); br(610, h, -H90 - .1, 210, 6); for (let i = 0; i < 70; i++) { c.fillStyle = 'rgba(226,190,104,.7)'; c.fillRect(rnd() * w, rnd() * 220, 2 + rnd() * 3, 1.5); } }, false), { rough: 0.8, env: 0.25 });
+{ const lat = mkTex(256, 256, (c, w, h) => { c.fillStyle = '#ffe6b8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a6418'; c.lineWidth = 9; for (const [x, y] of [[0, 0], [128, 0], [0, 128], [128, 128], [256, 0], [0, 256], [256, 128], [128, 256], [256, 256]]) { c.beginPath(); c.arc(x, y, 62, 0, 7); c.stroke(); } c.lineWidth = 5; for (const [x, y] of [[64, 64], [192, 64], [64, 192], [192, 192]]) { c.beginPath(); c.moveTo(x - 22, y); c.lineTo(x, y - 22); c.lineTo(x + 22, y); c.lineTo(x, y + 22); c.closePath(); c.stroke(); } });
+  defTex('lattice', 46, lat, { rough: 0.5, env: 0.3, extra: { emissive: new THREE.Color(0xffc978), emissiveMap: lat, emissiveIntensity: 0.55 } }); }
+defTex('tile', 80, mkTex(256, 256, (c, w, h) => { c.fillStyle = '#eadfc8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#7a5433'; c.lineWidth = 7; c.beginPath(); c.moveTo(128, 0); c.lineTo(256, 128); c.lineTo(128, 256); c.lineTo(0, 128); c.closePath(); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#2c6660'; c.beginPath(); c.moveTo(128, 40); c.lineTo(216, 128); c.lineTo(128, 216); c.lineTo(40, 128); c.closePath(); c.stroke();
+  c.fillStyle = '#a4553a'; for (let k = 0; k < 8; k++) { c.beginPath(); c.ellipse(128 + Math.cos(k * .785) * 22, 128 + Math.sin(k * .785) * 22, 13, 6, k * .785, 0, 7); c.fill(); } c.fillStyle = '#c9a24c'; c.beginPath(); c.arc(128, 128, 9, 0, 7); c.fill(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { c.fillStyle = '#7a5433'; c.beginPath(); c.arc(x, y, 16, 0, 7); c.fill(); } }), { rough: 0.45, env: 0.5 });
+const weave = (base, a, b) => mkTex(256, 256, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 8) { c.fillStyle = pick([a, b, 'rgba(0,0,0,.08)']); c.fillRect(x + (y % 8 ? 4 : 0), y, 8, 3); } c.strokeStyle = 'rgba(214,178,96,.5)'; c.lineWidth = 3; c.strokeRect(20, 20, w - 40, h - 40); });
+defTex('rugG', 110, weave('#2f625c', 'rgba(110,170,150,.22)', 'rgba(10,50,48,.25)'), { rough: 1, env: 0.1 });
+defTex('rugR', 110, weave('#9c5236', 'rgba(220,150,110,.22)', 'rgba(90,36,20,.25)'), { rough: 1, env: 0.1 });
+defTex('floralp', 0, mkTex(512, 832, (c, w, h) => { c.fillStyle = '#f1e7d2'; c.fillRect(0, 0, w, h); const fl = (x, y, r, col) => { c.fillStyle = col; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(x + Math.cos(k * 1.047) * r * .6, y + Math.sin(k * 1.047) * r * .6, r * .55, r * .38, k * 1.047, 0, 7); c.fill(); } c.fillStyle = '#e3b84f'; c.beginPath(); c.arc(x, y, r * .28, 0, 7); c.fill(); };
+  c.strokeStyle = '#5c7f4e'; c.lineWidth = 6; c.beginPath(); c.moveTo(260, h); c.bezierCurveTo(120, 640, 400, 480, 220, 300); c.bezierCurveTo(140, 200, 330, 120, 280, 20); c.stroke();
+  for (let i = 0; i < 46; i++) { const t = rnd(), x = 120 + rnd() * 280, y = t * h; c.save(); c.translate(x, y); c.rotate(rnd() * 6); c.fillStyle = pick(['#5c7f4e', '#7fa06a', '#3f6a45']); c.beginPath(); c.ellipse(0, 0, 30, 11, 0, 0, 7); c.fill(); c.restore(); }
+  for (let i = 0; i < 15; i++) fl(90 + rnd() * 340, 40 + rnd() * 760, 22 + rnd() * 18, pick(['#d9627a', '#e89aa6', '#c8455f', '#f0c0c4'])); }, false), { rough: 0.8 });
+// coloured velvet grounds for the "making of a jewel" prints
+['#123f3c', '#4a1620', '#16284a', '#123f3c', '#4a1620'].forEach((bg, i) => { const cv = TEX['art' + i].map.image, c = cv.getContext('2d'); c.globalCompositeOperation = 'destination-over'; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.55; c.globalCompositeOperation = 'color'; c.fillStyle = bg; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; TEX['art' + i].map.needsUpdate = true; });
+function lantern(L, x, y, z, top, sc = 1) { L.at(x, y, 0, () => { L.cy(0, 0, z + 30 * sc, top, 0.5, K.char, { seg: 5 }); L.sp(0, 0, z, 17 * sc, C('#ffc27a'), { m: 'glow', s: [1, 1, 1.5], seg: 14 }); for (const k of [-18, 0, 18]) L.tor(0, 0, z + k * sc, (17 - Math.abs(k) * 0.28) * sc, 0.8, K.bronze, { seg: 20 }); L.cy(0, 0, z + 24 * sc, z + 30 * sc, 6 * sc, K.bronze, { seg: 10 }); L.bulb(0, 0, z, 120); }); }
+function plate(L, x, y, rot, z, r, col = K.brass) { L.at(x, y, rot, () => { L.sp(0, 1.5, z, r, col, { m: 'metal', s: [1, 0.1, 1], seg: 20 }); L.tor(0, 2.4, z, r * 0.62, 0.9, col, { m: 'metal', tilt: H90, seg: 24 }); }); }
+function statue(L, x, y, rot = 0) { L.at(x, y, rot, () => { L.b(0, 0, 0, 6, 44, 44, K.char); L.tx('trav', 0, 0, 6, 112, 38, 38); L.b(0, 0, 112, 115, 42, 42, K.brass, { m: 'metal' }); _bust(L, 0, 0, 115, 'cream', 1.9, 'muse'); L.bulb(0, 8, 150, 70); }); }
 
 /* ================================================================== */
 /*  Furnishing, floor by floor (nothing here changes walls or rooms)  */
@@ -578,15 +604,17 @@ function furnishG(L) {
   L.maxLamps = 7;
   L.flt('oak', [[396, 905], [1385, 905], [1385, 778], [1591, 778], [1800, Yin(1800)], [1800, 1682], [1212, 1682], [1076, 1570], [820, 1570], [688, 1682], [396, 1682]]);
   L.flt('chevron', [396, 778, 1385, 905]); L.r(396, 903, 1385, 907, 1.8, 2.6, K.brass, 'metal');
-  L.flt('oak', [828, 1418, 1068, 1570]); runner(L, 858, 1440, 1038, 1540);
+  L.flt('tile', [828, 1418, 1068, 1570], 2.0); L.flt('tile', [848, 1040, 1048, 1408], 2.2); L.r(844, 1036, 1052, 1408, 1.6, 2.0, K.brass, 'metal');
+  L.tx('lattice', 662, 778.5, 0, 255, 236, 0.8); L.tx('lattice', 1298, 778.5, 0, 255, 150, 0.8); L.tx('lattice', 1490, 778.5, 0, 255, 196, 0.8);
   // ---- rear wall: stone-framed arched niches, the atelier corner with the logo above, and the staff counters
-  [[600, ['cream', 'char']], [712, ['taupe', 'cream']], [1300, ['char', 'cream']]].forEach(([x, st]) => vitrine(L, x, 778, 0, st, 104));
+  [[600, ['sage', 'cream']], [712, ['floral', 'char']], [1300, ['teal', 'cream']]].forEach(([x, st]) => vitrine(L, x, 778, 0, st, 104));
   L.tx('flute', 940, 780, 0, 255, 300, 4); L.b(940, 782, 255, 258, 304, 8, K.brass, { m: 'metal' });
   L.at(940, 782.4, 0, () => { L.b(0, 0.4, 148, 248, 204, 1.6, K.brass, { m: 'metal' }); L.tx('logo', 0, 1.4, 151, 245, 198, 1); L.b(0, 1, 143, 145, 180, 1.6, K.glowW, { m: 'glow' }); L.bulb(0, 20, 200, 0); });
+  L.at(940, 786, 0, () => L.ex(archFrame(316, 262, 80, 14), 9, 0, 0, 0, K.walnut));
   bench(L, 878, 818, 0, 'file'); bench(L, 1004, 818, 0, 'set');                 // a goldsmith and a setter work here in view of the clients
   for (const [x, w, kind] of [[670, 220, 0], [940, 230, 1], [1250, 220, 0]]) {
     counter(L, x, 940, 0, w, 66);
-    for (const dx of [-w / 4.2, w / 4.2]) barrel(L, x + dx, 1016, PI, kind ? K.taupe : K.ivory);
+    for (const dx of [-w / 4.2, w / 4.2]) barrel(L, x + dx, 1016, PI, kind ? K.rust : (x < 900 ? K.olive : K.teal));
     if (!kind) stool(L, x, 866, K.taupe);
   }
   L.at(940, 940, 0, () => { _books(L, 78, 0, 102, 2, 0.1); });
@@ -595,33 +623,34 @@ function furnishG(L) {
   // ---- the safe side: one continuous fluted walnut wall; the lobby door is a flush panel in it, opened from a keypad
   L.tx('flute', 397.6, 1000, 0, 255, 3.2, 444); L.r(396, 778, 400, 1222, 255, 258, K.brass, 'metal');
   L.r(376, 778, 394, 898, 0, 210, K.walnut); keypad(L, 399.2, 912, -H90);
-  for (const y of [960, 1075, 1190]) sconce(L, 400.5, y, -H90, 200);
+  for (const y of [935, 1035, 1135, 1200]) sconce(L, 400.5, y, -H90, 215);
   // ---- concierge and billing desk on the entrance axis: low and curved, so the eye runs past it to the atelier and the logo
   L.at(948, 1232, 0, () => { L.tx('deskmark', 0, 33.6, 30, 84, 108, 1); _monitor(L, -52, -14, 104, PI); _blossoms(L, 70, 4, 104, 0.7); _bowl(L, 20, 6, 104); });
   counter(L, 948, 1232, 0, 240, 64, 104, false); barrel(L, 900, 1170, 0, K.taupe); barrel(L, 996, 1170, 0, K.taupe);
   pendants(L, 948, 1232, HH, [330, 300, 350, 285, 320]);
   // ---- two round consultation tables, each with three club chairs
-  drumTable(L, 610, 1140); drumTable(L, 620, 1430); disc(L, 'rug', 610, 1140, 135); disc(L, 'rug', 620, 1430, 135);
+  drumTable(L, 610, 1140); drumTable(L, 620, 1430, [K.teal, K.rose, K.teal]); disc(L, 'rugG', 610, 1140, 135); disc(L, 'rugR', 620, 1430, 135);
   chandelier(L, 615, 1285, 340, 56, HH);
   // ---- hero island under the halo chandelier
   disc(L, 'trav', 1235, 1275, 150, 1.9); L.at(1235, 1275, 0, () => L.tor(0, 0, 2.2, 150, 1.4, K.brass, { m: 'metal', seg: 48 }));
   island(L, 1235, 1275, 96); chandelier(L, 1235, 1275, 350, 78, HH); chandelier(L, 1235, 1275, 395, 46, HH);
   // ---- private viewing salon behind a curved slatted screen (staff reach it from the counter side)
-  slatArc(L, 1640, 1010, 190, 1.4, 3.5); disc(L, 'rug', 1640, 1010, 150);
-  drumTable(L, 1640, 1010, [K.taupe, K.ivory, K.ivory, K.taupe]); vitrine(L, 1500, 778, 0, ['cream', 'taupe'], 104);
+  slatArc(L, 1640, 1010, 190, 1.4, 3.5); disc(L, 'rugR', 1640, 1010, 150);
+  drumTable(L, 1640, 1010, [K.teal, K.olive, K.olive, K.teal]); vitrine(L, 1500, 778, 0, ['cream', 'taupe'], 104);
   mirror(L, 1796, 1010, H90, 70, 190, 20, false); L.at(1770, 1130, 0, () => { L.cy(0, 0, 0, 78, 5, K.brass, { m: 'metal', seg: 8 }); L.cy(0, 0, 78, 81, 24, K.stone, { seg: 20 }); _vase(L, 0, 0, 81, 0.8, K.ivory); });
   pendants(L, 1640, 1010, HH, [300, 275, 320]); sconce(L, 1796, 930, H90, 200); sconce(L, 1796, 1090, H90, 200);
   // ---- small client lounge by the window, under the "making of a jewel" gallery on a panelled wall
-  panels(L, 'x', 1800, 1215, 1505, -1, 330);
-  ['art0', 'art2', 'art3'].forEach((n, i) => art(L, 1794.5, 1262 + i * 98, H90, n, 62, 78, 176));
-  ['art1', 'art4'].forEach((n, i) => art(L, 400.5, 1018 + i * 115, -H90, n, 62, 78, 172));
-  disc(L, 'rug', 1690, 1400, 105); barrel(L, 1742, 1352, H90 - 0.35, K.ivory); barrel(L, 1742, 1452, H90 + 0.35, K.ivory);
-  L.at(1665, 1415, 0, () => { L.cy(0, 0, 0, 36, 20, K.stone, { r2: 24, seg: 20 }); L.cy(0, 0, 36, 39, 30, K.walnut, { seg: 24 }); _books(L, -8, 6, 39, 2); _bowl(L, 10, -8, 39); });
-  plant(L, 1768, 1500, 110); plant(L, 1770, 1240, 150); plant(L, 432, 1650, 140); plant(L, 1750, 1655, 120);
+  L.tx('teal', 1798.4, 1355, 0, 340, 3, 300); L.r(1795, 1205, 1800, 1505, 340, 344, K.brass, 'metal'); L.r(1795, 1205, 1800, 1505, 0, 10, K.walnut);
+  for (const [y, z, r] of [[1262, 215, 26], [1330, 150, 17], [1352, 262, 20], [1428, 200, 30], [1470, 285, 14], [1290, 290, 12]]) plate(L, 1796.4, y, H90, z, r);
+  ['art1', 'art4', 'art2'].forEach((n, i) => art(L, 400.5, 985 + i * 100, -H90, n, 58, 72, 172));
+  disc(L, 'rugG', 1690, 1400, 105); barrel(L, 1742, 1352, H90 - 0.35, K.rust); barrel(L, 1742, 1452, H90 + 0.35, K.rust);
+  L.at(1665, 1415, 0, () => { L.cy(0, 0, 0, 36, 20, K.stone, { r2: 24, seg: 20 }); L.cy(0, 0, 36, 39, 30, K.walnut, { seg: 24 }); _books(L, -8, 6, 39, 2); _blossoms(L, 10, -8, 39, 0.55); });
+  lantern(L, 1650, 1330, 300, HH); lantern(L, 1700, 1420, 250, HH, 0.8); lantern(L, 1640, 1470, 330, HH, 0.9);
+  pedestal(L, 1762, 1232, 'floral', 'neck'); plant(L, 1768, 1500, 110, K.char); plant(L, 432, 1650, 140, K.char); plant(L, 1750, 1655, 120, K.char);
   // ---- shop windows: jewellery on mannequins and slender column cases, set back from the glass
-  for (const [x, st, k] of [[1320, 'char', 'muse'], [1440, 'cream', 'neck'], [1560, 'taupe', 'neck']]) pedestal(L, x, 1605, st, k);
+  for (const [x, st, k] of [[1320, 'teal', 'muse'], [1440, 'floral', 'neck'], [1560, 'sage', 'neck']]) pedestal(L, x, 1605, st, k);
   L.at(540, 1612, 0, () => { L.cy(0, 0, 0, 12, 92, K.stone, { seg: 30, s: [1, 0.55] }); L.cy(0, 0, 12, 13.2, 86, K.glowW, { m: 'glow', seg: 30, s: [1, 0.52] }); });
-  L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'cream')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'char')); L.Z = 0;
+  L.Z = 13; L.at(498, 1610, 0.15, () => _form(L, 0, 0, 0, 'floral')); L.at(584, 1614, -0.2, () => _form(L, 0, 0, 0, 'sage')); L.Z = 0;
   // ---- lighting: track spots on the merchandise, pendants and chandeliers for the warm ambient layer
   track(L, 570, 985, 1370, 985, 330, 10); track(L, 1262, 1610, 1620, 1610, 330, 5); track(L, 450, 1600, 640, 1600, 330, 3);
   for (const [x0, x1, y] of [[570, 1370, 985], [1262, 1620, 1610], [450, 640, 1600]]) for (const x of [x0 + 20, x1 - 20]) L.at(x, y, 0, () => L.cy(0, 0, 333, HH, 0.6, K.char, { seg: 5 }));
@@ -658,8 +687,9 @@ function furnishG(L) {
   L.tx('trav', 950, 1703, 470, HH, 590, 8);
   L.tx('carved', 948, 1584, 286, 400, 228, 5); L.r(828, 1580, 1068, 1588, 400, 406, K.brass, 'metal'); L.r(828, 1580, 1068, 1588, 280, 286, K.brass, 'metal');
   L.tx('trav', 198, 1806.5, -105, HH, 396, 3);
-  L.at(198, 1808.5, 0, () => { L.ex(archFrame(170, 330, 85, 6), 2, 0, 0, 40, K.brass, { m: 'metal' }); for (let i = -3; i <= 3; i++) L.b(i * 22, 0, 46, 300 - Math.abs(i) * 14, 1.6, 1.6, K.brass, { m: 'metal' }); for (let z = 80; z < 280; z += 44) L.b(0, 0, z, z + 1.6, 156, 1.6, K.brass, { m: 'metal' }); });
-  L.Z = -105; trough(L, 432, 1712, 650, 1746, 0, 70); trough(L, 1250, 1712, 1778, 1746, 0, 70); trough(L, 40, 1812, 356, 1846, 0, 70); L.Z = -75; plant(L, 700, 1735, 190, K.stone); plant(L, 1200, 1735, 190, K.stone); L.Z = 0;
+  L.tx('floralp', 198, 1808, 44, 364, 158, 1.2);
+  L.at(198, 1809.5, 0, () => { L.ex(archFrame(170, 330, 85, 6), 2, 0, 0, 40, K.brass, { m: 'metal' }); for (let i = -3; i <= 3; i++) L.b(i * 22, 0, 46, 300 - Math.abs(i) * 14, 1.6, 1.6, K.brass, { m: 'metal' }); for (let z = 80; z < 280; z += 44) L.b(0, 0, z, z + 1.6, 156, 1.6, K.brass, { m: 'metal' }); });
+  L.Z = -105; trough(L, 432, 1712, 650, 1746, 0, 70); trough(L, 1250, 1712, 1778, 1746, 0, 70); trough(L, 40, 1812, 356, 1846, 0, 70); L.Z = -75; plant(L, 700, 1735, 230, K.char); plant(L, 1200, 1735, 230, K.char); L.Z = 0;
 }
 function _lampHere(L, x, y, z, p) { L.light(x, y, z + (L.Z || 0), p); }
 
@@ -941,7 +971,7 @@ const G = new Level('G', 'GROUND FLOOR  ±0.00', 0, 'Walls 2.55 m at the rear, 5
   G.label(950, 1740, 'Main entrance', 'steps 5.08 m wide', 30); G.label(1956, 1585, 'Escape stair', area(190), 60);
   G.label(155, 380, 'Main stair', null, 240);
   G.label(948, 1232, 'Concierge · billing', null, 150); G.label(940, 850, 'Atelier bar', 'craftsmen at work · logo above', 290); G.label(1640, 1010, 'Private salon', 'behind the slatted screen', 250);
-  G.label(1690, 1400, 'Gallery corner', '“making of a jewel” prints · two chairs', 120); G.label(615, 1285, 'Consultation tables', null, 135); G.label(1235, 1275, 'Island display', null, 190); G.label(1440, 1605, 'Window cases', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
+  G.label(1690, 1400, 'Teal wall corner', 'brass plates · lanterns · two chairs', 120); G.label(615, 1285, 'Consultation tables', null, 135); G.label(1235, 1275, 'Island display', null, 190); G.label(1440, 1605, 'Window cases', null, 200); G.label(420, 990, 'Hidden safe door', 'keypad', 290, 0.8);
   furnishG(G);
   G.finish();
 }
@@ -1177,7 +1207,7 @@ const wp = (L, x, y, h) => new THREE.Vector3(x / 100 + root.position.x + L.targe
 const VIEWS = [
   ['Entrance', G, [948, 1470, 160], [948, 1150, 125]], ['Showroom', G, [455, 1590, 175], [1250, 1050, 95]],
   ['Atelier bar', G, [1090, 1180, 160], [860, 840, 110]], ['Private salon', G, [1730, 1215, 160], [1560, 930, 95]],
-  ['Gallery corner', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
+  ['Teal wall', G, [1500, 1560, 150], [1760, 1340, 105]], ['Bridal parlour', G, [372, 1585, 175], [110, 1300, 105]],
   ['Changing rooms', M, [600, 705, 165], [1000, 630, 95]], ['Office', F1, [355, 1020, 160], [90, 880, 85]],
   ['Open office', F1, [470, 1620, 170], [1300, 950, 85]], ['Workshop', S2, [460, 1250, 185], [1500, 1150, 95]],
   ['Filing', S2, [540, 1185, 175], [900, 850, 90]], ['Casting', S2, [360, 1000, 165], [120, 1050, 90]]
